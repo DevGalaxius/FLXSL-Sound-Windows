@@ -1,0 +1,54 @@
+{
+    "name": "flxsl-sound",
+    "version": "1.5.3",
+    "private": true,
+    "description": "FLXSL Sound - lecteur musical local et Android, sans compte ni publicite",
+    "author": "FlxSl",
+    "type": "module",
+    "main": "main.mjs",
+    "scripts": {
+        "start": "electron .",
+        "dist": "electron-builder --win portable --x64"
+    },
+    "devDependencies": {
+        "electron": "^33.4.11",
+        "electron-builder": "^25.1.8"
+    },
+    "build": {
+        "appId": "com.flxsl.sound",
+        "productName": "FLXSL Sound",
+        "copyright": "Copyright © 2026 FlxSl",
+        "asar": true,
+        "compression": "maximum",
+        "directories": {
+            "output": "desktop-dist"
+        },
+        "files": [
+            "main.mjs",
+            "server.mjs",
+            "web/**/*",
+            "icon.ico",
+            "package.json"
+        ],
+        "extraResources": [
+            {
+                "from": "bin/yt-dlp.exe",
+                "to": "bin/yt-dlp.exe"
+            }
+        ],
+        "win": {
+            "icon": "icon.ico",
+            "target": [
+                {
+                    "target": "portable",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ]
+        },
+        "portable": {
+            "artifactName": "FLXSL-Sound-${version}-portable.exe"
+        }
+    }
+}

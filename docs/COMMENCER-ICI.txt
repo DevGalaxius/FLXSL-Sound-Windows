@@ -1,0 +1,55 @@
+==============================================================================
+  FLXSL SOUND 1.5.3  -  COMMENCER ICI
+==============================================================================
+
+  1. DOUBLE-CLIQUEZ SUR :  FLXSL Sound.exe
+
+     C'est tout. L'application demarre elle-meme son serveur local et
+     ouvre sa fenetre. Il n'y a aucun .cmd, aucun .bat, aucun PowerShell
+     a lancer avant.
+
+  2. SI WINDOWS SMARTSCREEN APPARAIT
+     (<< Windows a protege votre PC >>)
+
+     Cliquez sur << Informations complementaires >>,
+     puis sur << Executer quand meme >>.
+
+     L'executable n'est pas signe par un certificat commercial :
+     cet avertissement est attendu et ne signifie pas que le fichier
+     est dangereux.
+
+  3. SI UN ANTIVIRUS SIGNALE L'EXECUTABLE
+
+     C'est un faux positif heuristique sur un binaire Electron non signe.
+     Restaurez le fichier depuis la quarantaine, puis ajoutez le dossier
+     FLXSL Sound en exception une seule fois.
+
+     Le fichier FLXSL Sound.cmd de la 1.5.2, qui declenchait Avast
+     IDP.Generic, n'est plus livre.
+
+     Pour faire corriger le faux positif :
+       Avast    : https://www.avast.com/false-positive-file-form.php
+       Microsoft: https://www.microsoft.com/en-us/wdsi/filesubmission
+
+  4. SI LE PORT 47821 EST OCCUPE
+
+     L'application reutilise une instance FLXSL deja lancee, ou bascule
+     sur 47822 a 47824. Le journal est ici :
+
+       %APPDATA%\FLXSL Sound\flxsl-sound.log
+
+     En cas d'echec, une fenetre propose de l'ouvrir.
+
+  5. VOS DONNEES
+
+     Favoris, playlists, couvertures et telechargements restent dans :
+
+       %APPDATA%\FLXSL Sound
+
+     Aucun compte. Aucune publicite. Aucune telemetrie.
+     Aucun contournement de DRM, de compte payant ou de paywall.
+
+------------------------------------------------------------------------------
+  FLXSL Sound - oeuvre personnelle creee par FlxSl.
+  Le credit FLXSL doit rester visible. Decembre 2026.
+==============================================================================

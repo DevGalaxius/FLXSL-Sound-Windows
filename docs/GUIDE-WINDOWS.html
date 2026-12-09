@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLXSL Sound — Guide d'installation Windows</title>
+<style>
+  @font-face {
+    font-family: "Instrument Serif";
+    src: url("web/assets/instrument-serif.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Instrument Serif";
+    src: url("web/assets/instrument-serif-italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "IBM Plex Sans";
+    src: url("web/assets/plex-sans-400.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("web/assets/plex-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  :root {
+    --bg: #e9e6df;
+    --s1: #f3f1eb;
+    --s2: #ded9cf;
+    --tx: #15120d;
+    --dim: #5e584d;
+    --dim2: #857e70;
+    --line: rgba(21, 18, 13, 0.13);
+    --line2: rgba(21, 18, 13, 0.26);
+    --accent: #b4401d;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--tx);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 700px at 78% -8%, rgba(180, 64, 29, 0.09), transparent 70%),
+      radial-gradient(800px 600px at 0% 100%, rgba(120, 140, 120, 0.08), transparent 70%),
+      var(--bg);
+  }
+  code, pre { font-family: var(--mono); }
+  .shell { max-width: 1040px; margin: 0 auto; padding: 28px 40px 64px; }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line2);
+  }
+  .brand { font-family: var(--serif); font-size: 34px; letter-spacing: -0.02em; line-height: 0.9; }
+  .brand small {
+    display: block;
+    margin-top: 9px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.32em;
+    color: var(--dim);
+  }
+  .meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.9;
+    letter-spacing: 0.18em;
+    color: var(--dim2);
+    text-transform: uppercase;
+  }
+  .meta b { color: var(--tx); font-weight: 500; }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.85fr);
+    gap: 48px;
+    padding: 58px 0 46px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 16px 0 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(52px, 8vw, 84px);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  h1 em { font-style: italic; color: var(--dim); }
+  .lead { max-width: 46ch; margin: 22px 0 0; color: var(--dim); font-size: 15px; }
+  .lead b { color: var(--tx); font-weight: 500; }
+  .spec { align-self: end; border: 1px solid var(--line2); background: var(--s1); }
+  .spec-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line2);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.24em;
+    color: var(--dim2);
+    text-transform: uppercase;
+  }
+  .spec-head b { color: var(--tx); font-weight: 500; }
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+  }
+  .spec-row:last-child { border-bottom: 0; }
+  .spec-row span {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.16em;
+    color: var(--dim2);
+    text-transform: uppercase;
+  }
+  .spec-row strong { font-weight: 500; font-size: 11px; text-align: right; }
+  section { padding-top: 48px; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(30px, 4vw, 44px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .sec-head span {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.28em;
+    color: var(--dim2);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .step { padding: 20px 22px; border: 1px solid var(--line); background: var(--s1); }
+  .step .num {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+  }
+  .step h3 {
+    margin: 7px 0 9px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 25px;
+    letter-spacing: -0.01em;
+  }
+  .step p { margin: 0; color: var(--dim); font-size: 13px; }
+  .step p + p { margin-top: 8px; }
+  .step p b { color: var(--tx); font-weight: 500; }
+  .legal-warn {
+    margin-top: 6px;
+    padding: 24px 26px;
+    border: 2px solid #b00;
+    background: #fff3f3;
+    color: #2a0d0d;
+  }
+  .legal-warn .tag {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #b00;
+    font-weight: 600;
+  }
+  .legal-warn h2 {
+    margin: 0 0 12px;
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 40px);
+    color: #8a0000;
+  }
+  .legal-warn p { margin: 0 0 9px; font-size: 13.5px; line-height: 1.65; color: #3a1414; }
+  .legal-warn p:last-child { margin-bottom: 0; }
+  .legal-warn b { color: #8a0000; }
+  .callout {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 26px;
+    margin-top: 18px;
+    padding: 20px 22px;
+    border: 1px solid var(--line2);
+    background: var(--s1);
+  }
+  .callout .tag {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.26em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .callout p { margin: 0; color: var(--dim); font-size: 13px; }
+  .callout p + p { margin-top: 7px; }
+  .callout b { color: var(--tx); font-weight: 500; }
+  .transfer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .transfer article { padding: 19px 20px; border: 1px solid var(--line); background: var(--s1); }
+  .transfer b { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 500; }
+  .transfer p { margin: 0; color: var(--dim); font-size: 12.5px; }
+  .code-block { margin-top: 18px; border: 1px solid var(--line2); background: #17140f; color: #e8e2d5; }
+  .code-block header {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.24em;
+    color: #b9b09d;
+    text-transform: uppercase;
+  }
+  .code-block pre { margin: 0; padding: 15px 16px; font-size: 12px; line-height: 1.65; overflow-x: auto; }
+  .code-block span { color: #8f8674; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim2);
+    font-weight: 400;
+  }
+  details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  summary { cursor: pointer; font-weight: 500; font-size: 14px; }
+  details p { margin: 10px 0 0; color: var(--dim); font-size: 13px; max-width: 72ch; }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 54px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line2);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    color: var(--dim2);
+    text-transform: uppercase;
+  }
+  .foot b { color: var(--accent); font-weight: 500; }
+  .foot .mark { font-family: var(--serif); font-size: 20px; letter-spacing: -0.01em; color: var(--tx); text-transform: none; }
+  @media (max-width: 760px) {
+    .shell { padding: 20px 20px 48px; }
+    .intro { grid-template-columns: 1fr; gap: 30px; padding-top: 38px; }
+    .steps, .transfer { grid-template-columns: 1fr; }
+    .callout { grid-template-columns: 1fr; gap: 10px; }
+    .foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .meta { text-align: left; }
+    header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">FLXSL<small>SOUND · WINDOWS</small></div>
+      <div class="meta">
+        Guide d'installation<br />
+        <b>Version 1.5.3</b> · portable 64 bits<br />
+        Décembre 2026
+      </div>
+    </header>
+
+    <section class="intro" style="padding-top:58px">
+      <div>
+        <div class="eyebrow">Deux minutes · aucun compte</div>
+        <h1>Sur votre<br /><em>ordinateur.</em></h1>
+        <p class="lead">
+          FLXSL Sound est un lecteur portable : un seul exécutable, aucun installateur,
+          aucun compte. Le catalogue, les téléchargements et vos playlists restent sur
+          la machine. <b>Aucune publicité, aucune limite d'écoute.</b>
+        </p>
+        <p class="lead">
+          La version 1.5.3 automatise le lancement : un seul exécutable, aucun
+          <code>.cmd</code>, aucune console. Elle conserve HearThis, Openverse élargi,
+          Radio Paradise, Radio Swiss et KEXP, en plus du Flow et des webradios en direct.
+        </p>
+      </div>
+      <aside class="spec">
+        <div class="spec-head"><span>Fichier</span><b>FLXSL Sound.exe</b></div>
+        <div class="spec-row"><span>Windows</span><strong>10 / 11 · 64 bits</strong></div>
+        <div class="spec-row"><span>Format</span><strong>Portable · aucun installateur</strong></div>
+        <div class="spec-row"><span>Compte</span><strong>Aucun</strong></div>
+        <div class="spec-row"><span>Prix</span><strong>Gratuit</strong></div>
+      </aside>
+    </section>
+
+    <section style="padding-top:26px">
+      <div class="legal-warn">
+        <span class="tag">Avertissement · crédit · modification</span>
+        <h2>Une œuvre signée FlxSl.</h2>
+        <p>
+          <b>FLXSL Sound est une œuvre personnelle créée par FlxSl.</b> Le nom FLXSL,
+          l'identité visuelle, l'interface et le code d'origine doivent rester
+          clairement attribués à <b>FlxSl</b>, de manière visible et non dissimulée.
+        </p>
+        <p>
+          <b>Toute modification, redistribution, revente ou présentation comme votre
+          propre création est interdite sans autorisation écrite de FlxSl.</b>
+          Si vous modifiez ou redistribuez ce logiciel, vous devez conserver le crédit
+          « FLXSL Sound — créé par FlxSl » bien visible, indiquer clairement vos
+          modifications, ne pas masquer ni remplacer l'identité FLXSL, et ne pas faire
+          payer l'accès.
+        </p>
+        <p>
+          Le logiciel est fourni tel quel, sans garantie. Les marques et contenus
+          appartiennent à leurs propriétaires. Aucun contournement de DRM, de compte
+          payant ou de paywall n'est inclus.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>L'installation.</h2>
+        <span>01 — 04</span>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="num">01</span>
+          <h3>Décompresser</h3>
+          <p>Clic droit sur le ZIP → <b>Extraire tout</b>. Ne lancez pas l'exécutable depuis l'intérieur du ZIP : Windows le bloque parfois.</p>
+          <p>Gardez le dossier complet : <code>web/</code> et <code>bin/</code> sont nécessaires au fonctionnement normal.</p>
+        </article>
+        <article class="step">
+          <span class="num">02</span>
+          <h3>Lancer l'application</h3>
+          <p>Double-cliquez sur <b><code>FLXSL Sound.exe</code></b>. Une fenêtre FLXSL s'ouvre ; le serveur local démarre sur <code>127.0.0.1:47821</code>.</p>
+          <p>Aucune installation, aucun droit administrateur.</p>
+        </article>
+        <article class="step">
+          <span class="num">03</span>
+          <h3>SmartScreen</h3>
+          <p>Si Windows affiche « Windows a protégé votre PC », cliquez sur <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</p>
+          <p>L'exécutable n'est pas signé par un certificat commercial ; c'est attendu.</p>
+        </article>
+        <article class="step">
+          <span class="num">04</span>
+          <h3>Antivirus</h3>
+          <p>Avast, AVG ou Defender peuvent signaler un Electron portable non signé. Ajoutez une exception pour le dossier FLXSL Sound.</p>
+          <p>Le fichier ne contient ni publicité ni télémétrie.</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        <div class="tag">Données</div>
+        <div>
+          <p><b>Où sont mes playlists ?</b> Dans <code>%APPDATA%\FLXSL Sound</code> : réglages du Studio, historique, favoris, couvertures et téléchargements hors ligne.</p>
+          <p>Le dossier peut être supprimé quand l'application est fermée. Le port local fixe <code>47821</code> conserve les données d'un lancement à l'autre.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>Nouveau en 1.5.</h2>
+        <span>Flow · A56 · Direct</span>
+      </div>
+      <div class="transfer">
+        <article>
+          <b>Flow</b>
+          <p>File de 24 titres construite à partir de vos recherches, écoutes et favoris. Entrelacée, sans doublon, étendue automatiquement. Un titre lancé manuellement quitte le Flow.</p>
+        </article>
+        <article>
+          <b>Samsung A56</b>
+          <p>Flou et vidéo de fond coupés pendant la frappe, lignes de résultat compactes et recherche différée de 340 ms. La qualité audio et la lecture intégrale ne changent pas.</p>
+        </article>
+        <article>
+          <b>Sources & direct</b>
+          <p>ccMixter, Free Music Archive, Radio Browser, SomaFM, Radio France et NTS rejoignent les six catalogues. Les webradios affichent <b>DIRECT</b> et ne se téléchargent pas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>Lancement automatique.</h2>
+        <span>Un seul exe</span>
+      </div>
+      <p class="lead" style="margin-top:0">
+        <b><code>FLXSL Sound.exe</code></b> démarre lui-même le serveur local, vérifie
+        qu'il répond, puis ouvre la fenêtre. Aucun <code>.cmd</code>, aucun PowerShell,
+        aucun Node.js à installer.
+      </p>
+      <div class="callout">
+        <div class="tag">Démarrage</div>
+        <div>
+          <p>Le serveur écoute uniquement sur <code>127.0.0.1:47821</code>. S'il est
+          occupé, l'application réutilise une instance FLXSL existante ou bascule sur
+          <code>47822</code> à <code>47824</code>.</p>
+          <p>Le journal est écrit dans <code>%APPDATA%\FLXSL Sound\flxsl-sound.log</code>.
+          En cas d'échec, une fenêtre propose de l'ouvrir.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <div class="tag">Antivirus</div>
+        <div>
+          <p>Le fichier <code>.cmd</code> qui déclenchait <b>IDP.Generic</b> n'est plus
+          livré. L'exécutable reste non signé : SmartScreen peut demander
+          « Informations complémentaires » puis « Exécuter quand même ».</p>
+          <p>Si un antivirus signale encore l'exe, restaurez-le et ajoutez le dossier
+          en exception une seule fois. Le logiciel ne contient ni publicité ni télémétrie.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>Les sources.</h2>
+        <span>16 familles</span>
+      </div>
+      <table>
+        <tr><th>Source</th><th>Contenu</th><th>Lecture</th><th>Téléchargement</th></tr>
+        <tr><td>SoundCloud</td><td>Indé, rap, électro, DJ sets</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>YouTube</td><td>Le plus large, mainstream et raretés</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>Audius</td><td>Électro, indé, web3</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>Internet Archive</td><td>Concerts, netlabels, 78 tours</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>Openverse</td><td>Jamendo et catalogues Creative Commons</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>Wikimedia</td><td>Classique, musique libre, archives</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>ccMixter</td><td>Remixes, instrumentaux, samples CC</td><td>Oui (relais)</td><td>Non</td></tr>
+        <tr><td>Free Music Archive</td><td>Indé, jazz, folk, électro libres</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>HearThis</td><td>Mixes, DJ sets, titres complets</td><td>Oui</td><td>Oui</td></tr>
+        <tr><td>Radio Browser</td><td>Milliers de webradios communautaires</td><td>Direct</td><td>Non</td></tr>
+        <tr><td>SomaFM</td><td>21 chaînes ambient, lounge, électro</td><td>Direct</td><td>Non</td></tr>
+        <tr><td>Radio France</td><td>FIP, France Musique, Mouv'</td><td>Direct</td><td>Non</td></tr>
+        <tr><td>NTS</td><td>NTS 1 et NTS 2</td><td>Direct</td><td>Non</td></tr>
+        <tr><td>Radio Paradise</td><td>Main, Mellow, Rock, Global, Beyond</td><td>Direct</td><td>Non</td></tr>
+        <tr><td>Radio Swiss</td><td>Classic, Jazz, Pop</td><td>Direct</td><td>Non</td></tr>
+        <tr><td>KEXP</td><td>Indie, rock, alternative</td><td>Direct</td><td>Non</td></tr>
+      </table>
+      <div class="callout">
+        <div class="tag">DRM</div>
+        <div>
+          <p><b>Spotify n'est pas inclus.</b> Son catalogue est protégé par Widevine ; aucun crack public ne permet de le lire sans compte. FLXSL utilise des API publiques, des catalogues ouverts et des flux de radios publiques.</p>
+          <p>Les extraits SoundCloud de 30 secondes sont filtrés. Les titres SoundCloud dont seul le HLS chiffré (DRM) subsiste sont repérés : FLXSL lit une version publique équivalente sur YouTube, sans contourner le DRM. Ne téléchargez que ce que vous avez le droit de conserver.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>Questions courtes.</h2>
+        <span>FAQ</span>
+      </div>
+      <details open>
+        <summary>L'application demande-t-elle un compte ?</summary>
+        <p>Non. Aucun compte FLXSL, aucun abonnement. Les favoris, playlists, couvertures et téléchargements sont stockés localement.</p>
+      </details>
+      <details>
+        <summary>Où sont enregistrés les titres téléchargés ?</summary>
+        <p>Dans <code>%APPDATA%\FLXSL Sound</code>, pas dans le dossier Musique. Ils restent lisibles hors ligne et disparaissent si vous effacez les données de l'application.</p>
+      </details>
+      <details>
+        <summary>Comment fonctionne le mode Flow ?</summary>
+        <p>Il part de vos recherches, écoutes et favoris, entrelace les titres proches et complète la file pour éviter les trous. Il ne tire pas au hasard et ne mélange pas les webradios. Un titre lancé manuellement quitte le Flow.</p>
+      </details>
+      <details>
+        <summary>Pourquoi les webradios n'ont-elles pas de bouton de téléchargement ?</summary>
+        <p>Un direct est un flux continu, sans début ni fin. Il affiche <b>DIRECT</b> à la place de la durée et ne peut pas être enregistré par l'application.</p>
+      </details>
+      <details>
+        <summary>Que faire si YouTube ne trouve rien ?</summary>
+        <p>Vérifiez <code>bin/yt-dlp.exe</code>, relancez l'application ou mettez yt-dlp à jour. Le reste du catalogue fonctionne sans lui.</p>
+      </details>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>Vérifier les fichiers.</h2>
+        <span>SHA-256</span>
+      </div>
+      <div class="code-block">
+        <header>PowerShell</header>
+        <pre>Get-FileHash ".\FLXSL Sound.exe" -Algorithm SHA256
+Get-FileHash ".\FLXSL-Sound.apk" -Algorithm SHA256
+Get-FileHash ".\bin\yt-dlp.exe" -Algorithm SHA256</pre>
+      </div>
+      <p class="lead" style="margin-top:16px">
+        Les empreintes attendues sont dans <code>SHA256SUMS.txt</code>.
+      </p>
+    </section>
+
+    <footer class="foot">
+      <span class="mark">FLXSL</span>
+      <span>Made by <b>FlxSl</b> — Sound 1.5.3</span>
+      <span>Projet indépendant · décembre 2026</span>
+      <span>Modification et redistribution soumises à autorisation</span>
+    </footer>
+  </main>
+</body>
+</html>

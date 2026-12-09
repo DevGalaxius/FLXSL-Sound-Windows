@@ -1,0 +1,71 @@
+==============================================================================
+                         AVERTISSEMENT IMPORTANT
+==============================================================================
+
+  FLXSL SOUND 1.5.3  -  OEUVRE PERSONNELLE CREEE PAR FLXSL
+  Nom, identite visuelle, interface et code d'origine : FlxSl.
+
+------------------------------------------------------------------------------
+  CREDIT OBLIGATOIRE, NON DISSIMULE
+------------------------------------------------------------------------------
+
+  Le credit « FLXSL Sound — cree par FlxSl » doit rester visible dans
+  l'application, les guides et tout fichier redistribue. Il est interdit de
+  masquer, remplacer ou supprimer le nom FLXSL et l'identite visuelle.
+
+------------------------------------------------------------------------------
+  MODIFICATION ET REDISTRIBUTION
+------------------------------------------------------------------------------
+
+  Toute modification, redistribution, revente ou presentation de ce logiciel
+  comme votre propre creation est INTERDITE sans autorisation ecrite de FlxSl.
+
+  Si vous modifiez ou redistribuez ce logiciel avec l'accord de FlxSl, vous
+  devez :
+    - conserver le credit « FLXSL Sound — cree par FlxSl » bien visible ;
+    - indiquer clairement les modifications apportees ;
+    - ne pas masquer ni remplacer l'identite FLXSL ;
+    - ne pas faire payer l'acces au logiciel ou a ses sources.
+
+  Le logiciel est fourni tel quel, sans garantie d'aucune sorte.
+
+------------------------------------------------------------------------------
+  LANCEMENT ET ANTIVIRUS
+------------------------------------------------------------------------------
+
+  Un seul fichier a lancer : FLXSL Sound.exe. Il demarre lui-meme le serveur
+  local et la fenetre. Aucun .cmd, aucun .bat, aucun PowerShell n'est requis.
+
+  Le fichier FLXSL Sound.cmd de la version 1.5.2 a ete supprime : c'est lui
+  qui declenchait la detection Avast IDP.Generic (PowerShell cache). Il n'est
+  plus livre.
+
+  L'executable reste non signe. Windows SmartScreen peut demander
+  �� Informations complementaires �� puis �� Executer quand meme ��. Si un
+  antivirus signale encore l'exe, restaurez-le et ajoutez le dossier en
+  exception une seule fois. Aucune publicite, aucune telemetrie.
+
+------------------------------------------------------------------------------
+  CONTENUS, DRM ET DROITS
+------------------------------------------------------------------------------
+
+  Aucun contournement de DRM, de compte payant ou de paywall n'est inclus.
+  Spotify n'est pas lisible sans compte : son catalogue est protege par
+  Widevine. FLXSL Sound utilise des API publiques, des catalogues ouverts et
+  des flux de radios publiques.
+
+  Les marques, musiques, pochettes et textes appartiennent a leurs
+  proprietaires respectifs. Ne telechargez que les contenus que vous avez le
+  droit de conserver.
+
+------------------------------------------------------------------------------
+  FICHIERS CONCERNES
+------------------------------------------------------------------------------
+
+  FLXSL Sound.exe, FLXSL-Sound.apk, web/, server.mjs, guides, README et
+  captures d'ecran. Ce fichier doit rester a la racine de toute copie
+  redistribuee.
+
+==============================================================================
+  Projet personnel FlxSl — decembre 2026
+==============================================================================

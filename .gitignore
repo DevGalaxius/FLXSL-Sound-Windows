@@ -1,0 +1,10 @@
+node_modules/
+desktop-dist/
+dist/
+build/
+bin/yt-dlp.exe
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
