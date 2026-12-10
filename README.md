@@ -54,7 +54,7 @@ La version officielle est **1.5.4**, publiée le 10 décembre 2026.
 
 | Fichier | Taille | À quoi ça sert |
 | --- | ---: | --- |
-| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 291,8 Mio | **Recommandé.** Dossier complet décompressé : `FLXSL Sound.exe`, `web/`, `locales/`, `resources/`, `bin/yt-dlp.exe`, guides et captures. |
+| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 132,7 Mio | **Recommandé.** Dossier complet décompressé : `FLXSL Sound.exe`, `resources/`, `locales/`, guides et captures. |
 | `SHA256SUMS.txt` | 1 Kio | Empreintes SHA-256 des fichiers publiés. |
 
 > **Ne séparez pas l'exécutable de son dossier.** Décompressez l'archive,
@@ -68,7 +68,7 @@ La version officielle est **1.5.4**, publiée le 10 décembre 2026.
 | `FLXSL Sound.exe` | Application complète : serveur local + fenêtre |
 | `LIRE-MOI.txt` | Les quatre réflexes au premier lancement |
 | `locales/`, `resources/` | Ressources Electron (ne pas déplacer seules) |
-| `bin/yt-dlp.exe` | Résolution YouTube |
+| `resources/bin/yt-dlp.exe` | Résolution YouTube |
 | `web/` | Interface et code partagé |
 | `Documentation/` | Guides, avertissement et captures |
 | `Android/FLXSL-Sound.apk` | Version Android 1.5.4 · code 11 |
@@ -214,7 +214,7 @@ L'application réutilise un serveur FLXSL existant, ou bascule sur 47822–47824
 journal indique le port retenu dans `%APPDATA%\FLXSL Sound\flxsl-sound.log`.
 
 **Que faire si YouTube ne trouve rien ?**
-Vérifiez `bin/yt-dlp.exe`, relancez l'application ou mettez yt-dlp à jour. Le reste
+Vérifiez `resources\bin\yt-dlp.exe`, relancez l'application ou mettez yt-dlp à jour. Le reste
 du catalogue fonctionne sans lui.
 
 **Pourquoi l'antivirus signale-t-il encore l'exécutable ?**
@@ -230,7 +230,7 @@ Les empreintes attendues sont dans `SHA256SUMS.txt` et dans
 ```powershell
 Get-FileHash ".\FLXSL Sound.exe" -Algorithm SHA256
 Get-FileHash ".\Android\FLXSL-Sound.apk" -Algorithm SHA256
-Get-FileHash ".\bin\yt-dlp.exe" -Algorithm SHA256
+Get-FileHash ".\resources\bin\yt-dlp.exe" -Algorithm SHA256
 ```
 
 Empreintes de la version 1.5.4 :
@@ -276,7 +276,7 @@ The official version is **1.5.4**, released on 10 December 2026.
 
 | File | Size | Purpose |
 | --- | ---: | --- |
-| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 291.8 MiB | **Recommended.** Full unpacked folder: `FLXSL Sound.exe`, `web/`, `locales/`, `resources/`, `bin/yt-dlp.exe`, guides and screenshots. |
+| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 132.7 MiB | **Recommended.** Full unpacked folder: `FLXSL Sound.exe`, `resources/`, `locales/`, guides and screenshots. |
 | `SHA256SUMS.txt` | 1 KiB | SHA-256 checksums for the published files. |
 
 > **Do not separate the executable from its folder.** Extract the archive, keep
