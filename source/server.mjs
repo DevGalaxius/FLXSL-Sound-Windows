@@ -458,11 +458,51 @@ function serveStatic(req, res, pathname, webDir = WEB) {
   });
 }
 
+// ------------------------------------------------------------------ state
+// localStorage dépend de l'origine (127.0.0.1:port). Si le port principal est
+// occupé, l'application bascule sur un autre port et la bibliothèque paraît
+// vide. L'état est donc écrit dans un fichier unique, partagé par tous les
+// ports : favoris, playlists et couvertures survivent aux changements de port.
+
+function defaultStateFile() {
+  return process.env.FLXSL_STATE_FILE || path.join(process.env.APPDATA || os.homedir(), "FLXSL Sound", "state.json");
+}
+
+function readRequestBody(req, limit = 48 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new Error("état trop volumineux"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+function writeStateFile(file, payload) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const backup = file.replace(/\.json$/i, ".bak.json");
+  try {
+    if (fs.existsSync(file)) fs.copyFileSync(file, backup);
+  } catch {}
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, payload, "utf8");
+  fs.renameSync(tmp, file);
+}
+
 // ------------------------------------------------------------------ server
 
 export function startServer(options = {}) {
   const port = Number(options.port ?? PORT);
   const webDir = options.webDir || WEB;
+  const stateFile = options.stateFile || defaultStateFile();
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -488,6 +528,40 @@ export function startServer(options = {}) {
       if (url.pathname === "/api/ping") {
         await discoverClientId();
         res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true }));
+        return;
+      }
+
+      if (url.pathname === "/api/state" && (req.method === "GET" || req.method === "HEAD")) {
+        let state = null;
+        let savedAt = 0;
+        try {
+          const raw = fs.readFileSync(stateFile, "utf8");
+          state = JSON.parse(raw);
+          savedAt = fs.statSync(stateFile).mtimeMs;
+        } catch {
+          // Premier lancement : le client migre son état localStorage.
+        }
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+        res.end(req.method === "HEAD" ? undefined : JSON.stringify({ ok: true, version: APP_VERSION, state, savedAt }));
+        return;
+      }
+
+      if (url.pathname === "/api/state" && (req.method === "PUT" || req.method === "POST")) {
+        const raw = await readRequestBody(req);
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "état invalide" }));
+          return;
+        }
+        const state = parsed && typeof parsed === "object" && "state" in parsed ? parsed.state : parsed;
+        if (!state || typeof state !== "object" || !("lib" in state)) {
+          res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "état incomplet" }));
+          return;
+        }
+        writeStateFile(stateFile, JSON.stringify(state));
+        res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify({ ok: true }));
         return;
       }
 

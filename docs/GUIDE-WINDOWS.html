@@ -295,7 +295,7 @@
       <div class="brand">FLXSL<small>SOUND · WINDOWS</small></div>
       <div class="meta">
         Guide d'installation<br />
-        <b>Version 1.5.3</b> · portable 64 bits<br />
+        <b>Version 1.5.4</b> · portable 64 bits<br />
         Décembre 2026
       </div>
     </header>
@@ -310,9 +310,10 @@
           la machine. <b>Aucune publicité, aucune limite d'écoute.</b>
         </p>
         <p class="lead">
-          La version 1.5.3 automatise le lancement : un seul exécutable, aucun
-          <code>.cmd</code>, aucune console. Elle conserve HearThis, Openverse élargi,
-          Radio Paradise, Radio Swiss et KEXP, en plus du Flow et des webradios en direct.
+          La version 1.5.4 conserve votre bibliothèque dans
+          <code>state.json</code> : favoris et playlists survivent aux redémarrages.
+          Elle garde le Flow découverte, HearThis, Openverse élargi, Radio Paradise,
+          Radio Swiss et KEXP, en plus des webradios en direct.
         </p>
       </div>
       <aside class="spec">
@@ -358,13 +359,13 @@
         <article class="step">
           <span class="num">01</span>
           <h3>Décompresser</h3>
-          <p>Clic droit sur le ZIP → <b>Extraire tout</b>. Ne lancez pas l'exécutable depuis l'intérieur du ZIP : Windows le bloque parfois.</p>
-          <p>Gardez le dossier complet : <code>web/</code> et <code>bin/</code> sont nécessaires au fonctionnement normal.</p>
+          <p>Le dossier livré est déjà prêt : ne le découpe pas. Garde <code>FLXSL Sound.exe</code> avec les fichiers à côté (<code>locales/</code>, <code>resources/</code>, dll).</p>
+          <p>Copie ou déplace le dossier entier si tu veux le ranger ailleurs.</p>
         </article>
         <article class="step">
           <span class="num">02</span>
           <h3>Lancer l'application</h3>
-          <p>Double-cliquez sur <b><code>FLXSL Sound.exe</code></b>. Une fenêtre FLXSL s'ouvre ; le serveur local démarre sur <code>127.0.0.1:47821</code>.</p>
+          <p>Double-cliquez sur <b><code>FLXSL Sound.exe</code></b>. Une fenêtre FLXSL s'ouvre ; le serveur local démarre sur <code>127.0.0.1</code> (port 47821, ou le suivant s'il est occupé).</p>
           <p>Aucune installation, aucun droit administrateur.</p>
         </article>
         <article class="step">
@@ -398,7 +399,7 @@
       <div class="transfer">
         <article>
           <b>Flow</b>
-          <p>File de 24 titres construite à partir de vos recherches, écoutes et favoris. Entrelacée, sans doublon, étendue automatiquement. Un titre lancé manuellement quitte le Flow.</p>
+          <p>Flow découverte : ouverture sur un like, puis surtout des titres des artistes réels de votre bibliothèque (puis de vos écoutes hors Flow). Un like revient environ tous les quinze titres ; les artistes finis montent, ceux sautés deux fois sortent. Les ambiances pondèrent sans changer le contenu. Un titre lancé manuellement quitte le Flow.</p>
         </article>
         <article>
           <b>Samsung A56</b>
@@ -491,7 +492,7 @@
       </details>
       <details>
         <summary>Comment fonctionne le mode Flow ?</summary>
-        <p>Il part de vos recherches, écoutes et favoris, entrelace les titres proches et complète la file pour éviter les trous. Il ne tire pas au hasard et ne mélange pas les webradios. Un titre lancé manuellement quitte le Flow.</p>
+        <p>Il ouvre sur un titre aimé puis enchaîne surtout des découvertes : les artistes réels de vos likes (puis ceux que vous écoutez hors Flow), leur catalogue, une seule version par morceau. Un like revient environ tous les quinze titres, et pas avant 60 titres. Le Flow retient les artistes écoutés jusqu'au bout et écarte ceux que vous sautez deux fois. Les ambiances Mix, Triste, Chill, Content, Focus et Love pondèrent l'ordre sans changer le contenu. Aucune recherche d'ambiance libre, donc pas de catalogue étranger. Un titre lancé manuellement quitte le Flow.</p>
       </details>
       <details>
         <summary>Pourquoi les webradios n'ont-elles pas de bouton de téléchargement ?</summary>
@@ -521,7 +522,7 @@ Get-FileHash ".\bin\yt-dlp.exe" -Algorithm SHA256</pre>
 
     <footer class="foot">
       <span class="mark">FLXSL</span>
-      <span>Made by <b>FlxSl</b> — Sound 1.5.3</span>
+      <span>Made by <b>FlxSl</b> — Sound 1.5.4</span>
       <span>Projet indépendant · décembre 2026</span>
       <span>Modification et redistribution soumises à autorisation</span>
     </footer>

@@ -1233,7 +1233,7 @@
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
-    const tokens = norm(q).split(/[^a-z0-9]+/).filter((t) => t.length > 1);
+    const tokens = norm(q).split(/[^a-z0-9\u0400-\u04ff]+/).filter((t) => t.length > 1);
     const generic = /^(radio|live|direct|stream|musique|music|station)$/i.test(String(q || "").trim());
     const scored = list
       .map((ch) => {
@@ -1532,7 +1532,7 @@
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/\(\s*\d+\s*\)/g, "")
         .replace(/\b(official|video|audio|lyrics?|clip|hd|hq|feat|ft|remaster(ed)?)\b/g, "")
-        .replace(/[^a-z0-9]/g, "")
+        .replace(/[^a-z0-9\u0400-\u04ff]/g, "")
         .slice(0, 48);
     return norm(t.title) + ":" + Math.round((Number(t.duration) || 0) / 10);
   }
@@ -1616,7 +1616,7 @@
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/[^a-z0-9\u0400-\u04ff]+/g, " ")
       .trim();
   }
 
@@ -1817,58 +1817,191 @@
       return normalizePlaylist(await raw("/playlists/" + id));
     },
     async related(id) {
-      if (
-        isYtId(id) ||
-        isAuId(id) ||
-        isIaId(id) ||
-        isHtId(id) ||
-        isOvId(id) ||
-        isWmId(id) ||
-        isCcId(id) ||
-        isFmId(id)
-      ) {
-        const t = await api.getTrack(id).catch(() => null);
-        if (!t) return [];
-        const items = await api.searchTracks(t.artist + " " + t.title, 20);
-        return items.filter((x) => String(x.id) !== String(id) && !x.live).slice(0, 12);
-      }
       if (isRbId(id) || isCuratedId(id)) return [];
-      const t = await raw("/tracks/" + id);
-      const q = t.genre || (t.user && t.user.username) || "";
+      let t = null;
+      if (isYtId(id) || isAuId(id) || isIaId(id) || isHtId(id) || isOvId(id) || isWmId(id) || isCcId(id) || isFmId(id)) {
+        t = await api.getTrack(id).catch(() => null);
+      } else {
+        t = normalizeTrack(await raw("/tracks/" + id).catch(() => null));
+      }
+      if (!t) return [];
+      // Le genre rapproche vraiment ; le titre exact ramène des covers et la
+      // même piste hébergée sur un autre fournisseur.
+      const genre = genreList(t)[0] || "";
+      const q = genre || String(t.artist || "").trim();
       if (!q) return [];
-      const j = await raw("/search/tracks", { q, limit: 20 });
-      return (j.collection || [])
-        .map(normalizeTrack)
-        .filter((x) => playableFull(x) && String(x.id) !== String(id))
+      const items = await api.searchTracks(q, 20);
+      return items
+        .filter((x) => x && !x.live && String(x.id) !== String(id) && !sameSong(t, x))
         .slice(0, 12);
     },
   };
 
-  // Aucune sélection éditoriale : le fil se construit uniquement à partir
-  // des recherches, des écoutes et des titres aimés de la personne.
+  // ------------------------------------------------------------ affinité Flow
+  // Le Flow ne nourrit ses rails qu'avec les titres aimés. Ces helpers
+  // normalisent le texte, isolent les vrais genres et pondèrent les voisins.
+
+  const PROVIDER_GENRES = new Set([
+    "youtube",
+    "soundcloud",
+    "audius",
+    "jamendo",
+    "archive",
+    "internet archive",
+    "hearthis",
+    "openverse",
+    "wikimedia commons",
+    "ccmixter",
+    "fma",
+    "free music archive",
+    "radio",
+    "somafm",
+    "nts",
+    "radio france",
+    "radio paradise",
+    "radio swiss",
+    "kexp",
+    "—",
+  ]);
+
+  function textKey(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function keywordStartsWord(hay, keyword) {
+    const key = textKey(keyword);
+    if (!key) return false;
+    const safe = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^a-z0-9\u0400-\u04ff])" + safe).test(hay);
+  }
+
+  function genreList(t) {
+    return String((t && t.genre) || "")
+      .split(/\s*[,/|]\s*/)
+      .map((g) => g.trim())
+      .filter((g) => g && !PROVIDER_GENRES.has(textKey(g)));
+  }
+
+  function sameSong(a, b) {
+    return textKey(a && a.title) === textKey(b && b.title) && textKey(a && a.artist) === textKey(b && b.artist);
+  }
+
+  function tasteScore(t, ctx) {
+    let score = 0;
+    const artist = textKey(t.artist);
+    const genre = textKey(t.genre);
+    const title = textKey(t.title);
+    if (artist && ctx.artists.has(artist)) score += 6;
+    for (const g of ctx.genres) {
+      if (g && genre.includes(g)) score += 2;
+    }
+    if (ctx.mood) {
+      const hay = artist + " " + genre + " " + title;
+      for (const k of ctx.mood.keywords) {
+        if (keywordStartsWord(hay, k)) score += 3;
+      }
+    }
+    if (/\b(karaoke|tribute|backing track)\b/.test(title) && !ctx.artists.has(artist)) score -= 5;
+    return score;
+  }
+
+  // Aucune sélection éditoriale : le Flow se construit uniquement à partir des
+  // titres aimés, classés par ambiance. Hors Flow, le fil accepte les
+  // recherches classiques (accueil).
   api.personalFeed = async function (seeds) {
     seeds = seeds || {};
     const queries = [...new Set((seeds.queries || []).map((q) => String(q || "").trim()).filter((q) => q.length > 1))].slice(0, 4);
-    const artists = [...new Set((seeds.artists || []).map((x) => String(x || "")).filter(Boolean))].slice(0, 2);
+    const artistIds = [...new Set((seeds.artistIds || seeds.artists || []).map((x) => String(x || "")).filter(Boolean))].slice(0, 2);
+    const likes = (Array.isArray(seeds.likes) ? seeds.likes : []).filter((t) => t && t.id && !t.live);
+    const genres = [...new Set((seeds.genres || []).map((g) => String(g || "").trim()).filter(Boolean))].slice(0, 4);
+    const mood = seeds.mood && Array.isArray(seeds.mood.keywords) && seeds.mood.keywords.length ? seeds.mood : null;
     const exclude = new Set((seeds.exclude || []).map((x) => String(x)));
     const rails = [];
 
-    const searches = await Promise.allSettled(queries.map((q) => api.searchTracks(q, 24)));
-    searches.forEach((r, i) => {
-      if (r.status !== "fulfilled") return;
-      const items = r.value.filter((t) => !exclude.has(String(t.id))).slice(0, 16);
-      items.forEach((t) => exclude.add(String(t.id)));
-      if (items.length) rails.push({ id: "search-" + i, title: "Selon vos recherches", subtitle: queries[i], items });
-    });
+    const ctx = {
+      artists: new Set(likes.map((t) => textKey(t.artist)).filter(Boolean)),
+      genres: genres.map(textKey),
+      mood,
+    };
 
-    const artistResults = await Promise.allSettled(artists.map((id) => api.getArtist(id)));
+    const pushRail = (id, title, subtitle, items, limit = 16, strict = false) => {
+      const local = new Set();
+      const kept = (items || [])
+        .filter((t) => {
+          if (!t || !t.id || t.live) return false;
+          const key = String(t.id);
+          if (exclude.has(key) || local.has(key)) return false;
+          local.add(key);
+          return true;
+        })
+        .map((t) => ({ t, score: tasteScore(t, ctx) }))
+        .filter((x) => !strict || x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map((x) => x.t);
+      kept.forEach((t) => exclude.add(String(t.id)));
+      if (kept.length) rails.push({ id, title, subtitle, items: kept });
+    };
+
+    // 1. Même artiste que les likes : le voisin le plus sûr.
+    const artistResults = await Promise.allSettled(artistIds.map((id) => api.getArtist(id)));
     artistResults.forEach((r, i) => {
       if (r.status !== "fulfilled") return;
-      const items = (r.value.tracks || []).filter((t) => !exclude.has(String(t.id))).slice(0, 16);
-      items.forEach((t) => exclude.add(String(t.id)));
-      if (items.length) {
-        rails.push({ id: "artist-" + i, title: "Plus de " + r.value.title, subtitle: "Artiste écouté", items });
+      pushRail("artist-" + i, "Plus de " + (r.value.title || "cet artiste"), likes.length ? "Artiste aimé" : "Artiste écouté", r.value.tracks || []);
+    });
+
+    // 2. Titres voisins des likes : même genre, même texture.
+    const anchors = likes.slice(0, 2);
+    const relatedResults = await Promise.allSettled(anchors.map((t) => api.related(t.id)));
+    relatedResults.forEach((r, i) => {
+      if (r.status !== "fulfilled") return;
+      const a = anchors[i];
+      pushRail("related-" + i, "Dans le sillage de " + (a.title || "vos likes"), a.artist || "Titres voisins", r.value || []);
+    });
+
+    // 3. Ambiance : les mots-clés de l'humeur croisés avec les styles aimés.
+    // 4. Styles aimés, sans ambiance forcée. Puis recherches explicites.
+    const derived = [];
+    if (mood) {
+      const words = mood.keywords.slice(0, 2);
+      for (const g of genres.slice(0, 2)) {
+        for (const w of words) derived.push(w + " " + g);
       }
+      if (!derived.length) for (const w of words) derived.push(w + " music");
+    }
+    for (const g of genres) derived.push(g);
+    if (!derived.length && likes.length) {
+      for (const name of (seeds.artistNames || []).slice(0, 2)) derived.push(String(name));
+    }
+    const derivedQueries = [...new Set(derived.map((q) => q.trim()).filter((q) => q.length > 1))].slice(0, 4);
+
+    const derivedResults = await Promise.allSettled(derivedQueries.map((q) => api.searchTracks(q, 24)));
+    const derivedValues = derivedResults.map((r) => (r.status === "fulfilled" ? r.value : []));
+    const addDerived = (strict) => {
+      derivedValues.forEach((items, i) => {
+        pushRail(
+          "derived-" + i,
+          mood ? "Ambiance " + mood.label : likes.length ? "Autour de vos likes" : "Selon vos recherches",
+          derivedQueries[i],
+          items,
+          16,
+          strict
+        );
+      });
+    };
+    const beforeDerived = rails.length;
+    addDerived(!!mood);
+    // Aucun résultat ne porte les mots-clés : mieux vaut du proche que rien.
+    if (mood && rails.length === beforeDerived) addDerived(false);
+
+    const extraQueries = queries.filter((q) => !derivedQueries.some((f) => textKey(f) === textKey(q)));
+    const extraResults = await Promise.allSettled(extraQueries.map((q) => api.searchTracks(q, 24)));
+    extraResults.forEach((r, i) => {
+      if (r.status !== "fulfilled") return;
+      pushRail("search-" + i, "Selon vos recherches", extraQueries[i], r.value);
     });
 
     return { rails };

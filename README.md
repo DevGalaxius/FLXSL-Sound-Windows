@@ -14,7 +14,7 @@
   <a href="https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest">
     <img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows-ff2b2b?style=for-the-badge" alt="Télécharger FLXSL Sound pour Windows">
   </a>
-  <img src="https://img.shields.io/badge/version-1.5.3-f4f2ee?style=for-the-badge" alt="Version 1.5.3">
+  <img src="https://img.shields.io/badge/version-1.5.4-f4f2ee?style=for-the-badge" alt="Version 1.5.4">
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20%C2%B7%2064%20bits-0078D4?style=for-the-badge" alt="Windows 10 et 11, 64 bits">
 </p>
 
@@ -39,10 +39,10 @@ style, et la musique démarre. Le catalogue provient de **seize familles de
 sources publiques** : API ouvertes, catalogues Creative Commons, archives
 publiques et webradios.
 
-L'application est **portable** : un seul exécutable, aucun installateur, aucun
-service Windows à créer. Elle démarre son propre serveur local sur
-`127.0.0.1`, ouvre sa fenêtre et reste autonome. Les favoris, playlists,
-couvertures, réglages et téléchargements restent sur votre machine.
+L'application est **portable** : un dossier, aucun installateur, aucun service
+Windows à créer. Elle démarre son propre serveur local sur `127.0.0.1`, ouvre sa
+fenêtre et reste autonome. Les favoris, playlists, couvertures, réglages et
+téléchargements restent sur votre machine.
 
 <p align="center">
   <img src="docs/features-fr.png" alt="Les fonctions de FLXSL Sound" width="100%">
@@ -50,516 +50,324 @@ couvertures, réglages et téléchargements restent sur votre machine.
 
 ### Télécharger
 
-La version officielle est **1.5.3**, publiée le 9 décembre 2026.
+La version officielle est **1.5.4**, publiée le 10 décembre 2026.
 
 | Fichier | Taille | À quoi ça sert |
 | --- | ---: | --- |
-| [`FLXSL-Sound-1.5.3-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 116,2 Mio | **Recommandé.** Archive complète : EXE, `web/`, `server.mjs`, `yt-dlp.exe`, guides et captures. |
-| [`FLXSL-Sound-1.5.3-portable.exe`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 93,2 Mio | Exécutable seul, si vous avez déjà les fichiers autour. |
+| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 291,8 Mio | **Recommandé.** Dossier complet décompressé : `FLXSL Sound.exe`, `web/`, `locales/`, `resources/`, `bin/yt-dlp.exe`, guides et captures. |
 | `SHA256SUMS.txt` | 1 Kio | Empreintes SHA-256 des fichiers publiés. |
 
-> **Prenez le ZIP.** L'EXE seul ne contient pas le dossier `web/` ni
-> `bin/yt-dlp.exe` : il est prévu pour une mise à jour ou une livraison déjà
-> décompressée. Le ZIP contient tout ce qu'il faut pour un premier lancement.
+> **Ne séparez pas l'exécutable de son dossier.** Décompressez l'archive,
+> gardez l'arborescence telle quelle, puis lancez `FLXSL Sound.exe` depuis le
+> dossier.
 
-### Installation en trois minutes
+### Contenu de la livraison Windows
 
-1. Téléchargez `FLXSL-Sound-1.5.3-Windows.zip`.
-2. Clic droit → **Extraire tout** dans un dossier stable, par exemple
-   `C:\Apps\FLXSL Sound`. Évitez de lancer l'EXE depuis l'aperçu du ZIP.
-3. Double-cliquez sur **`FLXSL Sound.exe`**.
-
-C'est tout. L'application démarre son serveur local, vérifie qu'il répond, puis
-ouvre la fenêtre. Aucun `.cmd`, aucun `.bat`, aucun PowerShell à lancer.
-
-#### Si Windows SmartScreen apparaît
-
-L'exécutable n'est pas signé par un certificat commercial. Windows peut afficher
-« Windows a protégé votre PC ». Cliquez sur **Informations complémentaires**,
-puis **Exécuter quand même**. Ce n'est pas un signe de malware : c'est le
-comportement normal d'un binaire Electron indépendant non signé.
-
-#### Si un antivirus signale l'EXE
-
-Un faux positif heuristique reste possible sur un binaire Electron non signé.
-Restaurez le fichier depuis la quarantaine, puis ajoutez **le dossier** FLXSL
-Sound en exception une seule fois. Les anciens fichiers `.cmd` et PowerShell
-cachés ont été supprimés en 1.5.3 : ils ne sont plus livrés.
-
-Pour faire corriger un faux positif :
-
-- Avast : <https://www.avast.com/false-positive-file-form.php>
-- Microsoft : <https://www.microsoft.com/en-us/wdsi/filesubmission>
-
-#### Ports, journal et données
-
-| Élément | Emplacement |
+| Fichier | Rôle |
 | --- | --- |
-| Serveur local | `http://127.0.0.1:47821` (secours : 47822 à 47824) |
-| Journal | `%APPDATA%\FLXSL Sound\flxsl-sound.log` |
-| Favoris, playlists, réglages | `%APPDATA%\FLXSL Sound` |
-| Téléchargements | stockage local de l'application, géré depuis l'onglet **Téléchargements** |
+| `FLXSL Sound.exe` | Application complète : serveur local + fenêtre |
+| `LIRE-MOI.txt` | Les quatre réflexes au premier lancement |
+| `locales/`, `resources/` | Ressources Electron (ne pas déplacer seules) |
+| `bin/yt-dlp.exe` | Résolution YouTube |
+| `web/` | Interface et code partagé |
+| `Documentation/` | Guides, avertissement et captures |
+| `Android/FLXSL-Sound.apk` | Version Android 1.5.4 · code 11 |
+| `SHA256.txt` | Empreintes de vérification |
 
-Si le port principal est occupé par une autre application, FLXSL Sound essaie
-les ports suivants. Si une instance FLXSL tourne déjà, elle est réutilisée au
-lieu d'ouvrir un doublon.
+Aucun `.cmd`, aucun `.bat`, aucun script PowerShell n'est nécessaire au
+lancement.
 
-### Ce que l'application sait faire
+### Installation Windows
 
-- **Recherche unifiée.** Un seul champ pour les titres, artistes et styles. Les
-  résultats sont dédupliqués et les sources sont visibles.
-- **Flow.** Une file de 24 titres construite à partir de vos recherches, de vos
-  écoutes et de vos favoris. Elle est entrelacée, sans doublon, et se complète
-  automatiquement. Un titre lancé manuellement quitte le Flow.
-- **DIRECT.** Les webradios sont des flux continus : badge **DIRECT**, pas de
-  durée, pas de téléchargement, jamais dans le Flow.
-- **Téléchargements.** Les titres complets peuvent être conservés hors ligne.
-  Les extraits SoundCloud `SNIP` et les webradios ne sont jamais téléchargés.
-- **Bibliothèque locale.** Favoris, playlists, historique et couvertures restent
-  dans le stockage de l'application.
-- **Studio.** Fond image ou vidéo, voile, flou, saturation, accent, rayon,
-  densité, horloge et points d'angle. Le tout sans compte.
-- **Lecteur complet.** File d'attente, aléatoire, répétition, volume, raccourcis
-  clavier, commandes multimédias et reprise de lecture.
-- **Crédit FLXSL visible.** Le nom et l'identité FLXSL ne sont jamais masqués.
+1. **Décompresser** `FLXSL-Sound-1.5.4-Windows.zip` dans un emplacement stable.
+2. **Lancer** `FLXSL Sound.exe` par double-clic. La fenêtre s'ouvre après le
+   démarrage du serveur local sur `127.0.0.1` (port 47821, ou le suivant s'il est
+   occupé). Aucune installation, aucun droit administrateur.
+3. **SmartScreen** — si Windows affiche « Windows a protégé votre PC », cliquez
+   sur **Informations complémentaires**, puis **Exécuter quand même**.
+4. **Antivirus** — un binaire Electron non signé peut être signalé par
+   heuristique. Restaurez-le et ajoutez **le dossier** en exception une seule
+   fois. Aucun certificat commercial n'est inclus, donc le faux positif peut
+   revenir sur une nouvelle version.
 
-### Les seize sources
+Formulaires de retrait de faux positif :
+[Avast](https://www.avast.com/false-positive-file-form.php) ·
+[Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
-| # | Source | Type |
-| ---: | --- | --- |
-| 1 | **YouTube** | vidéos et audio public, via `yt-dlp` local |
-| 2 | **SoundCloud** | titres publics complets, via relais local |
-| 3 | **Audius** | catalogue décentralisé ouvert |
-| 4 | **Internet Archive** | archives publiques et live music |
-| 5 | **Openverse** | Creative Commons, dont Jamendo |
-| 6 | **Wikimedia Commons** | fichiers audio libres |
-| 7 | **ccMixter** | remixes et instrumentaux Creative Commons |
-| 8 | **Free Music Archive** | catalogue libre via Internet Archive |
-| 9 | **Radio Browser** | milliers de webradios publiques |
-| 10 | **SomaFM** | chaînes curatées |
-| 11 | **Radio France** | FIP, France Musique, Mouv' |
-| 12 | **NTS** | radio indépendante londonienne |
-| 13 | **HearThis** | mixes, DJ sets et titres complets |
-| 14 | **Radio Paradise** | Main, Mellow, Rock, Global, Beyond |
-| 15 | **Radio Swiss** | Classic, Jazz, Pop |
-| 16 | **KEXP** | Seattle, musique indépendante |
+### Nouveautés de la version 1.5.4
 
-Les API publiques peuvent être temporairement indisponibles, ralenties ou
-modifiées. FLXSL Sound affiche alors moins de résultats, sans bloquer le reste
-de l'application.
+#### Bibliothèque sauvegardée dans un fichier
 
-### Aperçu
+La bibliothèque ne dépend plus du port local. L'application écrit l'état complet
+(favoris, playlists, réglages, historique, Flow) dans :
 
-| Accueil | Recherche |
-| --- | --- |
-| ![Accueil FLXSL Sound](docs/windows-home.png) | ![Recherche FLXSL Sound](docs/windows-search.png) |
+`%APPDATA%\FLXSL Sound\state.json`
 
-| Lecture | Studio |
-| --- | --- |
-| ![Lecture en cours](docs/windows-playing.png) | ![Studio FLXSL](docs/windows-studio.png) |
+Une copie de secours `state.bak.json` est conservée. Un changement de port, une
+fermeture brutale ou un redémarrage ne peuvent plus faire apparaître une
+bibliothèque vide. La première ouverture migre automatiquement l'ancien état
+localStorage.
 
-<p align="center">
-  <img src="docs/windows-flow.png" alt="Flow FLXSL Sound" width="100%">
-</p>
+#### Flow à la Deezer : découverte d'abord
 
-### Vie privée
+Le Flow ouvre sur un titre aimé, puis enchaîne surtout des découvertes issues des
+artistes réels de vos likes. Un titre aimé revient environ une fois tous les
+quinze titres, et jamais avant 60 titres de Flow : les likes ne tournent plus en
+boucle.
 
-- **Aucun compte FLXSL.** Aucun serveur FLXSL ne reçoit vos écoutes.
-- **Aucune publicité, aucun traceur, aucune télémétrie.**
-- **Aucune donnée envoyée à FlxSl.** Les requêtes partent directement vers les
-  API et CDN publics des sources.
-- **Stockage local.** Favoris, playlists, réglages et téléchargements restent
-  dans `%APPDATA%\FLXSL Sound` et dans le stockage de l'application.
-- **Aucun contournement de DRM, de compte payant ou de paywall.** Spotify n'est
-  pas utilisé : son catalogue est protégé par Widevine.
+Chaque vague résout jusqu'à huit artistes (puis deux artistes écoutés hors Flow),
+cherche leur catalogue et écarte les reprises, réuploads et featurings
+secondaires. Une seule version par morceau (original, sped up, duet, réupload)
+grâce à un rapprochement par mots. Les titres de moins de 30 s, les karaokés et
+les écritures non latines (sauf cyrillique) restent filtrés. Aucune requête
+« musique triste » ou « chill » n'est envoyée au catalogue.
 
-Comme pour tout client qui interroge des services publics, votre adresse IP est
-visible par ces services. Consultez leurs politiques si cela vous concerne.
+Le Flow s'adapte : un artiste écouté jusqu'au bout monte, un artiste sauté deux
+fois sort des vagues suivantes. Les ambiances Mix, Triste, Chill, Content, Focus,
+Love ne changent jamais le contenu : elles pondèrent seulement l'ordre des
+découvertes et des rares likes.
 
-### Limites assumées
+Le cyrillique est pris en charge de bout en bout : recherche, affichage, graines
+du Flow et dédoublonnage. Les anciens titres russes enregistrés avec des « ? »
+sont récupérés automatiquement par leur identifiant au démarrage.
 
-- **L'EXE n'est pas signé.** SmartScreen et certains antivirus peuvent avertir.
-  La suppression complète de ces avertissements exigerait un certificat
-  commercial, non disponible pour ce projet indépendant.
-- **Spotify n'est pas lisible.** Aucun crack Widevine n'est inclus, et il n'en
-  existe pas de public.
-- **YouTube dépend de `yt-dlp` et de YouTube.** Une évolution côté YouTube peut
-  casser la lecture jusqu'à une mise à jour de `yt-dlp`.
-- **SoundCloud dépend d'un relais local** pour le CORS et filtre les extraits
-  `SNIP`. Les titres complets restent lisibles.
-- **ccMixter exige un `Referer`** : le relais local le fournit.
-- **Les webradios ne sont pas téléchargeables** et ne passent jamais dans le
-  Flow.
-- **Les sources publiques ne sont pas garanties.** Un catalogue peut retirer un
-  titre ou fermer son API sans préavis.
+#### Flow borné à vos artistes
 
-### Mettre à jour
+Un titre sans lien avec la bibliothèque est refusé, même si une ancienne file
+persistée en contenait encore. Les files des versions précédentes (marquées
+`flowSimilar` sans `flowV`) sont purgées au démarrage et reconstruites en
+découverte ; seuls les likes et les voisins `flowV: 2` entrent dans la file.
 
-1. Téléchargez le nouveau ZIP.
-2. Fermez FLXSL Sound.
-3. Remplacez les fichiers de l'application en conservant `%APPDATA%\FLXSL Sound`.
-4. Relancez `FLXSL Sound.exe`.
+#### Chips d'ambiance FLXSL
 
-Les favoris, playlists, couvertures et réglages sont conservés. Aucune
-désinstallation n'est nécessaire.
+Les ambiances sont des carrés à bordure fine, dans le style FLXSL : accent rouge
+sur la sélection, pas de pastilles arrondies.
 
-### Désinstaller
+#### Sauvegarde manuelle
 
-1. Fermez FLXSL Sound.
-2. Supprimez le dossier de l'application.
-3. Supprimez `%APPDATA%\FLXSL Sound` si vous voulez aussi effacer les favoris,
-   playlists et téléchargements.
+Pour conserver ou transporter la bibliothèque, copier `state.json` depuis
+`%APPDATA%\FLXSL Sound`. Pour la restaurer, remplacer le fichier puis relancer
+l'application.
+
+#### Ce qui ne change pas
+
+Les seize familles de sources, le mode DIRECT, les téléchargements, les
+couvertures, la lecture Android native et le crédit FLXSL restent identiques à la
+1.5.3. Android passe en `versionCode 11` / `versionName 1.5.4`.
+
+### Les sources
+
+| Source | Contenu | Lecture | Téléchargement |
+| --- | --- | --- | --- |
+| SoundCloud | Indé, rap, électro, DJ sets | Oui | Oui |
+| YouTube | Le plus large, mainstream et raretés | Oui | Oui |
+| Audius | Électro, indé, web3 | Oui | Oui |
+| Internet Archive | Concerts, netlabels, 78 tours | Oui | Oui |
+| Openverse | Jamendo et catalogues Creative Commons | Oui | Oui |
+| Wikimedia | Classique, musique libre, archives | Oui | Oui |
+| ccMixter | Remixes, instrumentaux, samples CC | Oui (relais) | Non |
+| Free Music Archive | Indé, jazz, folk, électro libres | Oui | Oui |
+| HearThis | Mixes, DJ sets, titres complets | Oui | Oui |
+| Radio Browser | Milliers de webradios | Direct | Non |
+| SomaFM | 21 chaînes ambient, lounge, électro | Direct | Non |
+| Radio France | FIP, France Musique, Mouv' | Direct | Non |
+| NTS | NTS 1 et NTS 2 | Direct | Non |
+| Radio Paradise | Main, Mellow, Rock, Global, Beyond | Direct | Non |
+| Radio Swiss | Classic, Jazz, Pop | Direct | Non |
+| KEXP | Indie, rock, alternative | Direct | Non |
+
+**Spotify n'est pas inclus.** Son catalogue est protégé par Widevine ; aucun
+crack public ne permet de le lire sans compte. FLXSL utilise des API publiques,
+des catalogues ouverts et des flux de radios publiques. Les extraits SoundCloud de
+30 secondes sont filtrés.
+
+### Données et désinstallation
+
+- Données Windows : `%APPDATA%\FLXSL Sound` (favoris, playlists, couvertures,
+  téléchargements, journal).
+- Supprimer le dossier décompressé suffit. Les données restent dans `%APPDATA%`
+  si vous voulez les conserver.
+
+### Questions courtes
+
+**L'application demande-t-elle un compte ?**
+Non. Aucun compte FLXSL, aucun abonnement. Les favoris, playlists, couvertures et
+téléchargements sont stockés localement.
+
+**Où sont enregistrés les titres téléchargés ?**
+Dans `%APPDATA%\FLXSL Sound`, pas dans le dossier Musique. Ils restent lisibles
+hors ligne et disparaissent si vous effacez les données de l'application.
+
+**Comment fonctionne le mode Flow ?**
+Il ouvre sur un titre aimé puis enchaîne surtout des découvertes : les artistes
+réels de vos likes (puis ceux que vous écoutez hors Flow), leur catalogue, une
+seule version par morceau. Un like revient environ tous les quinze titres, et pas
+avant 60 titres. Les ambiances pondèrent l'ordre sans changer le contenu. Les
+webradios sont exclues.
+
+**Pourquoi les webradios n'ont-elles pas de bouton de téléchargement ?**
+Un direct est un flux continu, sans début ni fin. Il affiche **DIRECT** à la place
+de la durée et ne peut pas être enregistré par l'application.
+
+**Que faire si le port 47821 est occupé ?**
+L'application réutilise un serveur FLXSL existant, ou bascule sur 47822–47824. Le
+journal indique le port retenu dans `%APPDATA%\FLXSL Sound\flxsl-sound.log`.
+
+**Que faire si YouTube ne trouve rien ?**
+Vérifiez `bin/yt-dlp.exe`, relancez l'application ou mettez yt-dlp à jour. Le reste
+du catalogue fonctionne sans lui.
+
+**Pourquoi l'antivirus signale-t-il encore l'exécutable ?**
+Un binaire Electron non signé peut être classé par heuristique. Le déclencheur
+`IDP.Generic` de la 1.5.2 était le `.cmd` avec PowerShell caché ; il a été
+supprimé. Signalez le fichier à Avast ou Microsoft avec les formulaires ci-dessus.
+
+### Vérification des fichiers
+
+Les empreintes attendues sont dans `SHA256SUMS.txt` et dans
+`Documentation/SHA256.txt`.
+
+```powershell
+Get-FileHash ".\FLXSL Sound.exe" -Algorithm SHA256
+Get-FileHash ".\Android\FLXSL-Sound.apk" -Algorithm SHA256
+Get-FileHash ".\bin\yt-dlp.exe" -Algorithm SHA256
+```
+
+Empreintes de la version 1.5.4 :
+
+```
+2BCB8E2601CC0A1E6F16161B53E9059DF5E836D7CA8B5016B089DE4522E77326  FLXSL Sound.exe
+A1B482AED4F0FF2D847D15EA746A38F12BDF1D3B4AAB3242046B68DA8BA27185  Android\FLXSL-Sound.apk
+```
 
 ### Compiler depuis les sources
 
-Le dossier [`source/`](source/) contient le code de l'application Windows :
-`main.mjs`, `server.mjs`, le dossier `web/`, `package.json` et le lockfile.
-
-Prérequis :
-
-- Windows 10 ou 11 64 bits
-- Node.js 20 ou plus récent
-- npm
-- `yt-dlp.exe` dans `source/bin/` (non versionné, trop volumineux)
-
 ```powershell
-cd source
+git clone https://github.com/DevGalaxius/FLXSL-Sound-Windows.git
+cd FLXSL-Sound-Windows\source
 npm ci
-powershell -ExecutionPolicy Bypass -File .\scripts\fetch-yt-dlp.ps1
-npm start          # lance l'application en développement
-npm run dist       # produit desktop-dist/FLXSL-Sound-1.5.3-portable.exe
+powershell -ExecutionPolicy Bypass -File scripts\fetch-yt-dlp.ps1
+npm run dist
 ```
 
-`fetch-yt-dlp.ps1` télécharge la dernière version officielle de `yt-dlp.exe`
-depuis GitHub. Aucun chemin personnel n'est codé en dur. Le build de production
-utilise Electron 33 et electron-builder ; la configuration se trouve dans
-`package.json`.
-
-> Le binaire publié et le code source correspondent à la même version 1.5.3.
-> Les seules différences de packaging sont les chemins de build, les certificats
-> et les fichiers de documentation.
-
-### Vérifier les fichiers
-
-```text
-b65c00bd756c82c20cc4d840c106fdbd1894f86bb8ab446b7e3af2a6d0120809  FLXSL-Sound-1.5.3-portable.exe
-d42d269504f47dfdc9d91cea881f6715ae2ae5bce2d6fd38c7e9bb8740e6636d  FLXSL-Sound-1.5.3-Windows.zip
-```
-
-Sous PowerShell :
-
-```powershell
-Get-FileHash .\FLXSL-Sound-1.5.3-Windows.zip -Algorithm SHA256
-```
-
-Comparez la valeur obtenue avec `SHA256SUMS.txt` dans la release.
-
-### Crédits et licence
-
-FLXSL Sound est une **œuvre personnelle créée par FlxSl**. Le crédit
-« FLXSL Sound — créé par FlxSl » doit rester visible. Toute version modifiée doit
-être signalée clairement et ne doit pas être présentée comme officielle.
-
-Le code source est publié pour la transparence et la vérification. Il ne
-constitue pas une licence open source. La redistribution, la revente et le
-retrait du crédit ne sont pas autorisés sans accord écrit.
-
-Voir [`LICENCE.md`](LICENCE.md) et [`CREDITS.md`](CREDITS.md).
-
-### Questions fréquentes
-
-**Faut-il un compte ?**
-Non. Aucun compte FLXSL, aucun compte Spotify, aucun abonnement.
-
-**Pourquoi l'EXE fait-il presque 100 Mo ?**
-Il embarque Chromium, le moteur Electron et l'interface complète. C'est le prix
-d'une application de bureau autonome, sans dépendance à un navigateur installé.
-
-**Pourquoi le ZIP est-il plus lourd que l'EXE ?**
-Le ZIP contient l'EXE, `yt-dlp.exe`, le dossier `web/`, les guides et les
-captures. L'EXE seul ne suffit pas pour une première installation.
-
-**Puis-je l'utiliser hors ligne ?**
-L'interface et les titres déjà téléchargés restent disponibles. La recherche,
-les webradios et les nouveaux titres nécessitent Internet.
-
-**Où sont mes téléchargements ?**
-Dans le stockage local géré par l'application. Utilisez l'onglet
-**Téléchargements** pour les lire ou les supprimer.
-
-**FLXSL Sound lit-il Spotify ?**
-Non. FLXSL Sound n'est ni affilié à Spotify ni un client Spotify. Aucun
-contournement de Widevine n'est inclus.
+Le résultat est produit dans `desktop-dist\win-unpacked\`. Le build publié est
+celui de ce dossier, sans auto-extracteur : l'archive de release est un ZIP du
+dossier `win-unpacked`.
 
 ---
 
 ## English
 
-<p align="center">
-  <img src="docs/banner-en.png" alt="FLXSL Sound — Windows music player with Flow, DIRECT and sixteen sources" width="100%">
-</p>
-
 ### A player that asks for nothing
 
-FLXSL Sound is a desktop music player built in the spirit of the big streaming
-services — without an account, a subscription, ads or telemetry. Open the app,
-search for an artist, a track or a genre, and play. The catalogue comes from
-**sixteen families of public sources**: open APIs, Creative Commons catalogues,
-public archives and live radio.
+FLXSL Sound is a desktop music player in the spirit of the big platforms — no
+account, no subscription, no ads, no telemetry. Open it, search an artist, a
+track or a style, and the music starts. The catalogue comes from **sixteen
+families of public sources**: open APIs, Creative Commons catalogues, public
+archives and web radios.
 
-The app is **portable**: one executable, no installer, no Windows service. It
-starts its own local server on `127.0.0.1`, opens its window and stays
-self-contained. Favourites, playlists, artwork, settings and downloads stay on
-your machine.
+The app is **portable**: a folder, no installer, no Windows service. It starts its
+own local server on `127.0.0.1`, opens its window, and stays self-contained.
+Favourites, playlists, artwork, settings and downloads stay on your machine.
 
 ### Download
 
-The official release is **1.5.3**, published on 9 December 2026.
+The official version is **1.5.4**, released on 10 December 2026.
 
 | File | Size | Purpose |
 | --- | ---: | --- |
-| [`FLXSL-Sound-1.5.3-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 116.2 MiB | **Recommended.** Complete archive: EXE, `web/`, `server.mjs`, `yt-dlp.exe`, guides and screenshots. |
-| [`FLXSL-Sound-1.5.3-portable.exe`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 93.2 MiB | Standalone executable, for an existing extracted installation. |
+| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 291.8 MiB | **Recommended.** Full unpacked folder: `FLXSL Sound.exe`, `web/`, `locales/`, `resources/`, `bin/yt-dlp.exe`, guides and screenshots. |
 | `SHA256SUMS.txt` | 1 KiB | SHA-256 checksums for the published files. |
 
-> **Choose the ZIP for a first install.** The EXE alone does not include the
-> `web/` folder or `bin/yt-dlp.exe`; it is meant for updating an existing
-> extracted copy.
+> **Do not separate the executable from its folder.** Extract the archive, keep
+> the tree intact, then launch `FLXSL Sound.exe` from inside the folder.
 
-### Install in three minutes
+### Windows installation
 
-1. Download `FLXSL-Sound-1.5.3-Windows.zip`.
-2. Right-click → **Extract All** into a stable folder, for example
-   `C:\Apps\FLXSL Sound`. Do not run the EXE from inside the ZIP preview.
-3. Double-click **`FLXSL Sound.exe`**.
+1. **Extract** `FLXSL-Sound-1.5.4-Windows.zip` to a stable location.
+2. **Launch** `FLXSL Sound.exe`. The window opens after the local server starts
+   on `127.0.0.1` (port 47821, or the next free port). No installation, no admin
+   rights.
+3. **SmartScreen** — if Windows shows “Windows protected your PC”, click **More
+   info**, then **Run anyway**.
+4. **Antivirus** — an unsigned Electron binary can be flagged heuristically.
+   Restore it and add **the folder** as an exception once. No commercial
+   certificate is included, so the false positive may return with a new build.
 
-That is all. The app starts its local server, checks that it responds and opens
-the window. No `.cmd`, `.bat` or PowerShell script to launch.
+False-positive forms:
+[Avast](https://www.avast.com/false-positive-file-form.php) ·
+[Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
-#### If SmartScreen appears
+### What's new in 1.5.4
 
-The executable is not signed with a commercial certificate. Windows may show
-“Windows protected your PC”. Click **More info**, then **Run anyway**. This is
-normal for an independent, unsigned Electron binary.
+- **Library saved to a file.** Full state (favourites, playlists, settings,
+  history, Flow) is written to `%APPDATA%\FLXSL Sound\state.json`, with a
+  `state.bak.json` backup. A port change or a crash can no longer produce an empty
+  library. The legacy localStorage state is migrated automatically on first open.
+- **Discovery-first Flow.** Flow starts on a liked track, then mostly discovery
+  from the real artists behind your likes. A liked track returns roughly once
+  every fifteen tracks, and never before 60 Flow tracks. Each wave resolves up to
+  eight artists, drops covers, re-uploads and secondary features, and keeps one
+  version per song. No mood-keyword catalogue searches.
+- **Flow bounded to your artists.** Tracks unrelated to the library are refused.
+  Legacy `flowSimilar` queues without `flowV` are purged and rebuilt as discovery.
+- **FLXSL mood chips.** Square, thin-border chips with a red accent on selection.
+- **Cyrillic end to end.** Search, display, Flow seeds and de-duplication. Old
+  Russian titles stored with `?` placeholders are recovered by ID at startup.
+- **Manual backup.** Copy `state.json` from `%APPDATA%\FLXSL Sound` to keep or move
+  the library; replace it and restart to restore.
+- **Unchanged:** the sixteen source families, DIRECT mode, downloads, artwork,
+  native Android playback and the FLXSL credit. Android is `versionCode 11` /
+  `versionName 1.5.4`.
 
-#### If an antivirus flags the EXE
+### Sources
 
-A heuristic false positive is still possible on an unsigned Electron binary.
-Restore the file from quarantine, then add the FLXSL Sound **folder** as a
-one-time exception. The old hidden `.cmd` and PowerShell launchers were removed
-in 1.5.3 and are no longer shipped.
+SoundCloud, YouTube, Audius, Internet Archive, Openverse (Jamendo and Creative
+Commons catalogues), Wikimedia Commons, ccMixter, Free Music Archive, HearThis,
+Radio Browser, SomaFM, Radio France (FIP, France Musique, Mouv'), NTS, Radio
+Paradise, Radio Swiss and KEXP. Web radios are continuous streams shown as
+**DIRECT**: no duration, no download, never in Flow.
 
-Report a false positive:
+**Spotify is not included.** Its catalogue is protected by Widevine; there is no
+public crack that plays it without an account. FLXSL Sound uses public APIs, open
+catalogues and public radio streams. SoundCloud 30-second snippets are filtered.
 
-- Avast: <https://www.avast.com/false-positive-file-form.php>
-- Microsoft: <https://www.microsoft.com/en-us/wdsi/filesubmission>
+### Data and uninstall
 
-#### Ports, log and data
-
-| Item | Location |
-| --- | --- |
-| Local server | `http://127.0.0.1:47821` (fallback: 47822–47824) |
-| Log | `%APPDATA%\FLXSL Sound\flxsl-sound.log` |
-| Favourites, playlists, settings | `%APPDATA%\FLXSL Sound` |
-| Downloads | app-managed local storage, available from the **Downloads** tab |
-
-If the main port is busy, FLXSL Sound tries the next one. If a FLXSL instance is
-already running, it is reused instead of opening a duplicate.
-
-### Features
-
-- **Unified search.** One field for tracks, artists and genres. Results are
-  deduplicated and their sources are visible.
-- **Flow.** A 24-track queue built from your searches, listens and favourites.
-  It is interleaved, avoids duplicates and extends itself. Manually playing a
-  track leaves Flow.
-- **DIRECT.** Live radio is a continuous stream: **DIRECT** badge, no duration,
-  no download, never in Flow.
-- **Downloads.** Full tracks can be kept offline. SoundCloud `SNIP` previews and
-  live radio are never downloaded.
-- **Local library.** Favourites, playlists, history and artwork stay in the
-  app's storage.
-- **Studio.** Image or video background, dim, blur, saturation, accent, radius,
-  density, clock and corner dots. No account required.
-- **Full player.** Queue, shuffle, repeat, volume, keyboard shortcuts, media
-  keys and resume.
-- **Visible FLXSL credit.** The FLXSL name and identity are never hidden.
-
-### The sixteen sources
-
-| # | Source | Type |
-| ---: | --- | --- |
-| 1 | **YouTube** | public video and audio through local `yt-dlp` |
-| 2 | **SoundCloud** | full public tracks through a local relay |
-| 3 | **Audius** | open decentralised catalogue |
-| 4 | **Internet Archive** | public archives and live music |
-| 5 | **Openverse** | Creative Commons, including Jamendo |
-| 6 | **Wikimedia Commons** | free audio files |
-| 7 | **ccMixter** | Creative Commons remixes and instrumentals |
-| 8 | **Free Music Archive** | free catalogue through Internet Archive |
-| 9 | **Radio Browser** | thousands of public radio stations |
-| 10 | **SomaFM** | curated channels |
-| 11 | **Radio France** | FIP, France Musique, Mouv' |
-| 12 | **NTS** | independent London radio |
-| 13 | **HearThis** | mixes, DJ sets and full tracks |
-| 14 | **Radio Paradise** | Main, Mellow, Rock, Global, Beyond |
-| 15 | **Radio Swiss** | Classic, Jazz, Pop |
-| 16 | **KEXP** | Seattle independent music |
-
-Public APIs can be temporarily unavailable, slow or changed. FLXSL Sound then
-shows fewer results without blocking the rest of the app.
-
-### Screenshots
-
-| Home | Search |
-| --- | --- |
-| ![FLXSL Sound home](docs/windows-home.png) | ![FLXSL Sound search](docs/windows-search.png) |
-
-| Playing | Studio |
-| --- | --- |
-| ![Now playing](docs/windows-playing.png) | ![FLXSL Studio](docs/windows-studio.png) |
-
-<p align="center">
-  <img src="docs/windows-flow.png" alt="FLXSL Sound Flow" width="100%">
-</p>
-
-### Privacy
-
-- **No FLXSL account.** No FLXSL server receives your listening history.
-- **No ads, no trackers, no telemetry.**
-- **No data sent to FlxSl.** Requests go directly to the public APIs and CDNs of
-  each source.
-- **Local storage.** Favourites, playlists, settings and downloads stay in
-  `%APPDATA%\FLXSL Sound` and in the app's storage.
-- **No DRM, paid-account or paywall bypass.** Spotify is not used: its catalogue
-  is protected by Widevine.
-
-As with any client that queries public services, your IP address is visible to
-those services. Check their policies if that matters to you.
-
-### Known limitations
-
-- **The EXE is unsigned.** SmartScreen and some antivirus products may warn.
-  Removing those warnings entirely would require a commercial certificate,
-  which this independent project does not have.
-- **Spotify is not playable.** No Widevine crack is included, and no public one
-  exists.
-- **YouTube depends on `yt-dlp` and YouTube.** A change on YouTube's side can
-  break playback until `yt-dlp` is updated.
-- **SoundCloud depends on a local relay** for CORS and filters `SNIP` previews.
-  Full tracks remain playable.
-- **ccMixter requires a `Referer`** header; the local relay provides it.
-- **Live radio cannot be downloaded** and never enters Flow.
-- **Public sources are not guaranteed.** A catalogue can remove a track or close
-  its API without notice.
-
-### Update
-
-1. Download the new ZIP.
-2. Close FLXSL Sound.
-3. Replace the application files, keeping `%APPDATA%\FLXSL Sound`.
-4. Run `FLXSL Sound.exe` again.
-
-Favourites, playlists, artwork and settings are preserved. No uninstall is
-required.
-
-### Uninstall
-
-1. Close FLXSL Sound.
-2. Delete the application folder.
-3. Delete `%APPDATA%\FLXSL Sound` if you also want to erase favourites,
-   playlists and downloads.
+- Windows data: `%APPDATA%\FLXSL Sound` (favourites, playlists, artwork,
+  downloads, log).
+- Delete the extracted folder to uninstall. Data remains in `%APPDATA%` if you
+  want to keep it.
 
 ### Build from source
 
-The [`source/`](source/) folder contains the Windows application code:
-`main.mjs`, `server.mjs`, `web/`, `package.json` and the lockfile.
-
-Requirements:
-
-- Windows 10 or 11, 64-bit
-- Node.js 20 or newer
-- npm
-- `yt-dlp.exe` in `source/bin/` (not versioned; too large)
-
 ```powershell
-cd source
+git clone https://github.com/DevGalaxius/FLXSL-Sound-Windows.git
+cd FLXSL-Sound-Windows\source
 npm ci
-powershell -ExecutionPolicy Bypass -File .\scripts\fetch-yt-dlp.ps1
-npm start          # run the app in development
-npm run dist       # build desktop-dist/FLXSL-Sound-1.5.3-portable.exe
+powershell -ExecutionPolicy Bypass -File scripts\fetch-yt-dlp.ps1
+npm run dist
 ```
 
-`fetch-yt-dlp.ps1` downloads the latest official `yt-dlp.exe` from GitHub. No
-personal path is hard-coded. Production builds use Electron 33 and
-electron-builder; configuration lives in `package.json`.
-
-> The published binary and the source code correspond to the same 1.5.3
-> version. Packaging differences are limited to build paths, certificates and
-> documentation files.
-
-### Verify the files
-
-```text
-b65c00bd756c82c20cc4d840c106fdbd1894f86bb8ab446b7e3af2a6d0120809  FLXSL-Sound-1.5.3-portable.exe
-d42d269504f47dfdc9d91cea881f6715ae2ae5bce2d6fd38c7e9bb8740e6636d  FLXSL-Sound-1.5.3-Windows.zip
-```
-
-PowerShell:
-
-```powershell
-Get-FileHash .\FLXSL-Sound-1.5.3-Windows.zip -Algorithm SHA256
-```
-
-Compare the result with `SHA256SUMS.txt` from the release.
-
-### Credits and licence
-
-FLXSL Sound is a **personal work created by FlxSl**. The credit
-“FLXSL Sound — created by FlxSl” must remain visible. Modified versions must be
-clearly labelled and must not be presented as official.
-
-The source is published for transparency and verification. It is not an
-open-source licence. Redistribution, resale and removal of the credit are not
-permitted without written permission.
-
-See [`LICENCE.md`](LICENCE.md) and [`CREDITS.md`](CREDITS.md).
-
-### FAQ
-
-**Do I need an account?**
-No. No FLXSL account, no Spotify account, no subscription.
-
-**Why is the EXE almost 100 MB?**
-It bundles Chromium, the Electron runtime and the complete interface. That is
-the cost of a standalone desktop app that does not depend on an installed
-browser.
-
-**Why is the ZIP larger than the EXE?**
-The ZIP contains the EXE, `yt-dlp.exe`, `web/`, the guides and the screenshots.
-The EXE alone is not enough for a first install.
-
-**Can I use it offline?**
-The interface and already-downloaded tracks remain available. Search, live
-radio and new tracks need an Internet connection.
-
-**Where are my downloads?**
-In app-managed local storage. Use the **Downloads** tab to play or delete them.
-
-**Does FLXSL Sound play Spotify?**
-No. FLXSL Sound is not affiliated with Spotify and is not a Spotify client. No
-Widevine bypass is included.
+Output lands in `desktop-dist\win-unpacked\`. The published build is that folder
+zipped, not a self-extracting executable.
 
 ---
 
-<p align="center">
-  <b>FLXSL Sound 1.5.3</b> · Windows 10/11 · portable · made by <b>FLXSL</b><br>
-  <a href="https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest">Télécharger</a> ·
-  <a href="https://github.com/DevGalaxius/FLXSL-Sound-Android">Android</a> ·
-  <a href="https://github.com/DevGalaxius/FLXSL-Sound-iOS">iOS</a>
-</p>
+## Avertissement — œuvre personnelle FLXSL
 
-> FLXSL Sound is an independent personal project. It is not affiliated with
-> Spotify, YouTube, SoundCloud, Audius, Internet Archive or any other source.
-> All trademarks, music, artwork and radio streams belong to their respective
-> owners. No DRM, paid-account or paywall bypass is included.
+**FLXSL Sound est une œuvre personnelle créée par FlxSl.** Le nom FLXSL,
+l'identité visuelle, l'interface et le code d'origine doivent rester clairement
+attribués à **FlxSl**, de manière visible et non dissimulée.
+
+**Toute modification, redistribution, revente ou présentation comme votre propre
+création est interdite sans autorisation écrite de FlxSl.** Si vous modifiez ou
+redistribuez ce logiciel, vous devez conserver le crédit « FLXSL Sound — créé par
+FlxSl » bien visible, indiquer clairement vos modifications, ne pas masquer ni
+remplacer l'identité FLXSL, et ne pas faire payer l'accès.
+
+Le logiciel est fourni tel quel, sans garantie. Les marques et les contenus
+appartiennent à leurs propriétaires respectifs. Aucun contournement de DRM, de
+compte payant ou de paywall n'est inclus.
+
+FLXSL Sound — projet personnel créé par **FlxSl**.

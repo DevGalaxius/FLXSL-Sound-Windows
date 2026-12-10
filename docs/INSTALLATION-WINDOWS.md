@@ -1,6 +1,9 @@
 # FLXSL Sound — Guide d'installation Windows
 
-**Version 1.5.3 · `FLXSL Sound.exe` · Windows 10/11 64 bits · portable**
+**Version 1.5.4 · `FLXSL Sound.exe` · Windows 10/11 64 bits · portable**
+
+> L'exécutable s'appelle `FLXSL Sound.exe` et se trouve à la racine du dossier livré.
+> Garde tout le dossier ensemble : l'exe a besoin des fichiers voisins pour démarrer.
 
 > Guide illustré à ouvrir dans un navigateur : **`GUIDE-WINDOWS.html`**.
 > Cette page est la version texte, rapide à lire ou à imprimer.
@@ -43,16 +46,17 @@ donc afficher un avertissement au premier lancement : c'est attendu.
 
 ## Installation en quatre étapes
 
-### 01 · Décompresser
+### 01 · Ouvrir le dossier
 
-Clic droit sur le ZIP → **Extraire tout**. Ne lancez pas l'exécutable depuis
-l'intérieur du ZIP : Windows le bloque parfois. Gardez le dossier complet :
-`web/` et `bin/` sont nécessaires au fonctionnement normal.
+Le dossier livré est déjà prêt. Ne sépare pas l'exécutable des fichiers voisins :
+`locales/`, `resources/` et les dll sont nécessaires. Déplace le dossier entier si
+besoin.
 
 ### 02 · Lancer l'application
 
 Double-cliquez sur **`FLXSL Sound.exe`**. Une fenêtre FLXSL s'ouvre ; le serveur
-local démarre sur `127.0.0.1:47821`. Aucune installation, aucun droit administrateur.
+local démarre sur `127.0.0.1` (port 47821, ou le suivant s'il est occupé). Aucune
+installation, aucun droit administrateur.
 
 ### 03 · SmartScreen
 
@@ -87,6 +91,21 @@ Aucun Node.js, aucun Chrome, aucun `.cmd` n'est requis.
 
 ---
 
+## Nouveautés de la 1.5.4
+
+- **Bibliothèque persistante** : favoris, playlists et réglages sont écrits dans
+  `%APPDATA%\FLXSL Sound\state.json` avec une copie `state.bak.json`. Un changement
+  de port ou une fermeture brutale ne vide plus la bibliothèque.
+- **Migration automatique** : l'ancien état localStorage est repris à la première
+  ouverture.
+- **Flow découverte** : ouverture sur un like, puis surtout des titres des artistes
+  réels de la bibliothèque (puis de vos écoutes hors Flow). Un like revient environ
+  tous les quinze titres, pas avant 60 titres. Le Flow retient les artistes finis et
+  écarte ceux sautés deux fois. Mix, Triste, Chill, Content, Focus et Love pondèrent
+  seulement l'ordre ; chips carrées style FLXSL.
+- **Sauvegarde** : copier `state.json` pour archiver ou transférer la bibliothèque.
+- **Android** : versionCode 11, versionName 1.5.4.
+
 ## Nouveautés de la 1.5.3
 
 - **Un seul exécutable** : `FLXSL Sound.exe` démarre le serveur local, vérifie sa
@@ -113,8 +132,8 @@ Aucun Node.js, aucun Chrome, aucun `.cmd` n'est requis.
 
 ## Nouveautés de la 1.5.0
 
-- **Flow** : file de 24 titres basée sur les recherches, écoutes et favoris,
-  entrelacée et complétée automatiquement. Un titre lancé manuellement quitte le Flow.
+- **Flow** : file construite depuis les titres aimés, complétée par leurs voisins
+  réels (même artiste résolu). Un titre lancé manuellement quitte le Flow.
 - **Samsung A56** : flou et vidéo de fond coupés pendant la frappe, lignes de résultat
   compactes (`data-ctx-key`), recherche différée de 340 ms.
 - **ccMixter** : remixes et instrumentaux Creative Commons via le relais local.
@@ -157,6 +176,11 @@ catalogues ouverts et des flux de radios publiques. Les extraits SoundCloud de
 
 ## Questions courtes
 
+**Les titres russes ou non latins s'affichent-ils correctement ?**
+Oui. Le cyrillique est lu, enregistré et affiché tel quel dans la recherche, la
+bibliothèque, le Flow et l'historique. Un ancien titre russe enregistré avec des
+« ? » par une version précédente est récupéré automatiquement au démarrage.
+
 **L'application demande-t-elle un compte ?**
 Non. Aucun compte FLXSL, aucun abonnement. Les favoris, playlists, couvertures et
 téléchargements sont stockés localement.
@@ -166,9 +190,14 @@ Dans `%APPDATA%\FLXSL Sound`, pas dans le dossier Musique. Ils restent lisibles 
 ligne et disparaissent si vous effacez les données de l'application.
 
 **Comment fonctionne le mode Flow ?**
-Il part de vos recherches, écoutes et favoris, entrelace les titres proches et
-complète la file pour éviter les trous. Il ne tire pas au hasard et ne mélange pas les
-webradios. Un titre lancé manuellement quitte le Flow.
+Il ouvre sur un titre aimé puis enchaîne surtout des découvertes : les artistes
+réels de vos likes (puis ceux que vous écoutez hors Flow), leur catalogue, une
+seule version par morceau. Un like revient environ tous les quinze titres, et pas
+avant 60 titres. Le Flow retient les artistes écoutés jusqu'au bout et écarte ceux
+que vous sautez deux fois. Les ambiances Mix, Triste, Chill, Content, Focus et Love
+pondèrent l'ordre sans changer le contenu. Aucune recherche d'ambiance libre, donc
+pas de catalogue étranger. Les webradios sont exclues. Un titre lancé manuellement
+quitte le Flow.
 
 **Pourquoi les webradios n'ont-elles pas de bouton de téléchargement ?**
 Un direct est un flux continu, sans début ni fin. Il affiche **DIRECT** à la place de
@@ -186,7 +215,7 @@ Les empreintes attendues sont dans `SHA256SUMS.txt`.
 
 ```powershell
 Get-FileHash ".\FLXSL Sound.exe" -Algorithm SHA256
-Get-FileHash ".\FLXSL-Sound-1.5.3-Windows.zip" -Algorithm SHA256
+Get-FileHash ".\FLXSL-Sound.apk" -Algorithm SHA256
 Get-FileHash ".\bin\yt-dlp.exe" -Algorithm SHA256
 ```
 

@@ -2,7 +2,7 @@
                          AVERTISSEMENT IMPORTANT
 ==============================================================================
 
-  FLXSL SOUND 1.5.3  -  OEUVRE PERSONNELLE CREEE PAR FLXSL
+  FLXSL SOUND 1.5.4  -  OEUVRE PERSONNELLE CREEE PAR FLXSL
   Nom, identite visuelle, interface et code d'origine : FlxSl.
 
 ------------------------------------------------------------------------------

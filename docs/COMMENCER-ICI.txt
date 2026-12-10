@@ -1,8 +1,12 @@
 ==============================================================================
-  FLXSL SOUND 1.5.3  -  COMMENCER ICI
+  FLXSL SOUND 1.5.4  -  COMMENCER ICI
 ==============================================================================
 
   1. DOUBLE-CLIQUEZ SUR :  FLXSL Sound.exe
+
+     Gardez l'executable dans son dossier : locales\, resources\ et les
+     dll voisines servent au fonctionnement normal. Decompressez l'archive,
+     puis lancez FLXSL Sound.exe depuis le dossier.
 
      C'est tout. L'application demarre elle-meme son serveur local et
      ouvre sa fenetre. Il n'y a aucun .cmd, aucun .bat, aucun PowerShell
@@ -45,6 +49,10 @@
      Favoris, playlists, couvertures et telechargements restent dans :
 
        %APPDATA%\FLXSL Sound
+
+     La bibliotheque complete est ecrite dans state.json, avec une copie
+     de secours state.bak.json. Copiez ce fichier pour sauvegarder ou
+     transporter votre bibliotheque.
 
      Aucun compte. Aucune publicite. Aucune telemetrie.
      Aucun contournement de DRM, de compte payant ou de paywall.

@@ -1,5 +1,37 @@
 # Journal des versions — FLXSL Sound Windows
 
+## 1.5.4 — 10 décembre 2026
+
+**Publication Windows et Android. Flow refondu, bibliothèque persistante.**
+
+- Bibliothèque écrite dans `%APPDATA%\FLXSL Sound\state.json`, avec
+  `state.bak.json` en secours. Migration automatique de l'ancien état
+  localStorage. Un changement de port ou un arrêt brutal ne vide plus la
+  bibliothèque.
+- Flow à la Deezer : découverte d'abord. Ouverture sur un titre aimé, puis
+  artistes réels des likes (puis artistes écoutés hors Flow), catalogue résolu,
+  reprises et réuploads écartés, une seule version par morceau.
+- Un like revient environ tous les quinze titres et jamais avant 60 titres de
+  Flow. Les likes ne bouclent plus.
+- Aucune requête d'ambiance (« musique triste », « chill ») envoyée au
+  catalogue : les ambiances Mix, Triste, Chill, Content, Focus et Love pondèrent
+  seulement l'ordre des découvertes.
+- Flow borné à la bibliothèque : les titres sans lien sont refusés, les anciennes
+  files `flowSimilar` sans `flowV` sont purgées et reconstruites.
+- Cyrillique pris en charge de bout en bout (recherche, affichage, graines,
+  dédoublonnage). Les titres russes stockés avec des « ? » sont récupérés par
+  identifiant au démarrage.
+- Fenêtre : bornes recadrées sur l'écran actif et affichage de secours après 5 s
+  si le premier rendu ne se présente pas. Journalisation des échecs de chargement
+  et des processus de rendu terminés.
+- Build Windows livré en dossier décompressé (`electron-builder --win --dir`) :
+  l'auto-extracteur signé par heuristique Avast est abandonné. La release publie
+  un ZIP du dossier `win-unpacked`.
+- Chips d'ambiance FLXSL : carrés à bordure fine, accent rouge sur la sélection.
+- Documentation 1.5.4 : installation, ports, SmartScreen, exception dossier
+  Avast, vérification SHA-256 et compilation depuis les sources.
+- Android : `versionCode 11` / `versionName 1.5.4`, sources identiques.
+
 ## 1.5.3 — 9 décembre 2026
 
 **Publication Windows. Aucun changement de version de l'application.**

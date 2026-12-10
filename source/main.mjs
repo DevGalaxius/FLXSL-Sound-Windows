@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, dialog, shell } from "electron";
+import { app, BrowserWindow, Menu, dialog, shell, screen } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,6 +43,30 @@ function readBounds() {
   return null;
 }
 
+// Une fenêtre enregistrée sur un ancien écran peut se retrouver hors zone
+// visible : on la ramène toujours dans le bureau, avec sa barre de titre.
+function fitBounds(saved) {
+  const width0 = Math.max(980, Number(saved?.width) || 1600);
+  const height0 = Math.max(640, Number(saved?.height) || 1000);
+  const cx = Number(saved?.x);
+  const cy = Number(saved?.y);
+  const display =
+    Number.isFinite(cx) && Number.isFinite(cy)
+      ? screen.getDisplayNearestPoint({
+          x: Math.round(cx + width0 / 2),
+          y: Math.round(cy + height0 / 2),
+        })
+      : screen.getPrimaryDisplay();
+  const wa = (display || screen.getPrimaryDisplay()).workArea;
+  const width = Math.min(width0, wa.width);
+  const height = Math.min(height0, wa.height);
+  let x = Number.isFinite(cx) ? cx : wa.x + Math.round((wa.width - width) / 2);
+  let y = Number.isFinite(cy) ? cy : wa.y + Math.round((wa.height - height) / 2);
+  x = Math.min(Math.max(x, wa.x - width + 200), wa.x + wa.width - 200);
+  y = Math.min(Math.max(y, wa.y), wa.y + wa.height - 120);
+  return { x, y, width, height };
+}
+
 function saveBounds() {
   if (!win || win.isDestroyed() || win.isMaximized()) return;
   try {
@@ -70,7 +94,7 @@ async function probeFlxsl(port) {
   }
 }
 
-async function startLocalServer(webDir) {
+async function startLocalServer(webDir, stateFile) {
   let lastError = null;
   for (const port of APP_PORTS) {
     if (await probeFlxsl(port)) {
@@ -78,7 +102,7 @@ async function startLocalServer(webDir) {
       return { server: null, port, url: `http://127.0.0.1:${port}/` };
     }
     try {
-      const started = await startServer({ port, webDir });
+      const started = await startServer({ port, webDir, stateFile });
       log(`serveur démarré sur ${started.port}`);
       return started;
     } catch (e) {
@@ -124,8 +148,9 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     const webDir = path.join(app.getAppPath(), "web");
+    const stateFile = path.join(app.getPath("userData"), "state.json");
     try {
-      srv = await startLocalServer(webDir);
+      srv = await startLocalServer(webDir, stateFile);
     } catch (e) {
       log(`démarrage impossible : ${e?.message || e}`);
       showStartupError(e);
@@ -133,12 +158,12 @@ if (!gotLock) {
       return;
     }
 
-    const saved = readBounds();
+    const bounds = fitBounds(readBounds());
     win = new BrowserWindow({
-      width: saved?.width || 1600,
-      height: saved?.height || 1000,
-      x: saved?.x,
-      y: saved?.y,
+      width: bounds.width,
+      height: bounds.height,
+      x: bounds.x,
+      y: bounds.y,
       minWidth: 980,
       minHeight: 640,
       backgroundColor: "#000000",
@@ -154,7 +179,15 @@ if (!gotLock) {
       },
     });
 
-    win.once("ready-to-show", () => win.show());
+    win.once("ready-to-show", () => {
+      win.show();
+      saveBounds();
+    });
+    // Si le rendu tarde ou échoue, la fenêtre s'affiche quand même : jamais
+    // un processus vivant sans aucune fenêtre visible.
+    setTimeout(() => {
+      if (win && !win.isDestroyed() && !win.isVisible()) win.show();
+    }, 5000).unref?.();
     win.on("resize", saveBounds);
     win.on("move", saveBounds);
     win.on("close", saveBounds);
@@ -174,6 +207,9 @@ if (!gotLock) {
     });
     win.webContents.on("render-process-gone", (_event, details) => {
       log(`processus de rendu arrêté : ${details?.reason || "inconnu"}`);
+    });
+    win.webContents.on("did-fail-load", (_event, code, desc) => {
+      log(`chargement échoué : ${code} ${desc}`);
     });
 
     await win.loadURL(srv.url);
