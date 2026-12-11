@@ -1,6 +1,6 @@
 # FLXSL Sound — crédits et droits
 
-**Version 1.5.3 · Windows · décembre 2026**
+**Version 1.5.4 · Windows · décembre 2026**
 
 FLXSL Sound est une **œuvre personnelle créée par FlxSl**. Le nom FLXSL,
 l'identité visuelle, l'interface, les textes et le code d'origine appartiennent à
