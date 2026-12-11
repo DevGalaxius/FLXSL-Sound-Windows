@@ -1,4 +1,4 @@
-/* FLXSL Sound — thème noir, serif, mono, points d'angle. */
+﻿/* FLXSL Sound â€” thÃ¨me noir, serif, mono, points d'angle. */
 
 @font-face {
   font-family: "Instrument Serif";
@@ -163,16 +163,13 @@ body:not(.bg-on):not(.bg-video) .rail {
 .brand-mark {
   width: 30px;
   height: 30px;
-  border: 1px solid var(--line2);
-  border-radius: var(--r);
-  display: grid;
-  place-items: center;
-  background: var(--s3);
+  display: block;
+  flex: none;
 }
-.brand-mark svg {
-  width: 16px;
-  height: 16px;
-  fill: var(--tx);
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .brand-word {
   display: flex;
