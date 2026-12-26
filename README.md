@@ -49,8 +49,8 @@ La version officielle est **1.5.5 pour Windows** (26 décembre 2026),
 | --- | --- | ---: | --- |
 | Windows | `FLXSL-Sound-1.5.5-portable.exe` | 93,3 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-portable.exe) |
 | Windows | `FLXSL-Sound-1.5.5-Windows.zip` — **recommandé** | 136,7 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-Windows.zip) |
-| Android | `FLXSL-Sound-1.5.4.apk` | 0,50 Mio | [release v1.5.4](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.4/FLXSL-Sound-1.5.4.apk) |
-| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0,69 Mio | [release v1.5.4](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.4/FLXSL-Sound-1.5.4-ios.ipa) |
+| Android | `FLXSL-Sound-1.5.4.apk` | 0,50 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4.apk) |
+| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0,69 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4-ios.ipa) |
 | Tous | `SHA256SUMS.txt` | 1 Kio | [`SHA256SUMS.txt`](SHA256SUMS.txt) |
 
 **Windows** — décompressez `FLXSL-Sound-1.5.5-Windows.zip` dans un emplacement
@@ -234,8 +234,8 @@ Android** (10 December 2026) and **1.5.4 for iOS** (25 December 2026).
 | --- | --- | ---: | --- |
 | Windows | `FLXSL-Sound-1.5.5-portable.exe` | 93.3 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-portable.exe) |
 | Windows | `FLXSL-Sound-1.5.5-Windows.zip` — **recommended** | 136.7 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-Windows.zip) |
-| Android | `FLXSL-Sound-1.5.4.apk` | 0.50 MiB | [release v1.5.4](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.4/FLXSL-Sound-1.5.4.apk) |
-| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0.69 MiB | [release v1.5.4](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.4/FLXSL-Sound-1.5.4-ios.ipa) |
+| Android | `FLXSL-Sound-1.5.4.apk` | 0.50 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4.apk) |
+| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0.69 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4-ios.ipa) |
 | All | `SHA256SUMS.txt` | 1 KiB | [`SHA256SUMS.txt`](SHA256SUMS.txt) |
 
 **Windows** — extract `FLXSL-Sound-1.5.5-Windows.zip` to a stable location and
