@@ -1,6 +1,6 @@
 # FLXSL Sound — Guide d'installation Windows
 
-**Version 1.5.4 · `FLXSL Sound.exe` · Windows 10/11 64 bits · portable**
+**Version 1.5.5 · `FLXSL Sound.exe` · Windows 10/11 64 bits · portable**
 
 > L'exécutable s'appelle `FLXSL Sound.exe` et se trouve à la racine du dossier livré.
 > Garde tout le dossier ensemble : l'exe a besoin des fichiers voisins pour démarrer.
@@ -91,6 +91,25 @@ Aucun Node.js, aucun Chrome, aucun `.cmd` n'est requis.
 
 ---
 
+## Nouveautés de la 1.5.5
+
+- **Statut Discord (Rich Presence)** : sous Windows, l'écoute en cours s'affiche
+  sur le profil Discord — type « Écoute », titre, artiste, pochette et barre de
+  progression. La pause retire la barre, la reprise la remet ; les webradios en
+  direct restent sans fin. Sans pochette, le logo FLXSL Sound sert d'image.
+- **Réglage** : Studio → Discord. Coller l'Application ID d'une application
+  Discord « FLXSL Sound » créée sur `discord.com/developers/applications`, puis
+  **Appliquer**. L'état (connecté, ID refusé, Discord introuvable, désactivé)
+  s'affiche sous le champ ; le réglage est conservé dans
+  `%APPDATA%\FLXSL Sound\discord.json`.
+- **Connexion locale** : tube nommé `\\.\pipe\discord-ipc-0` à `9` du client
+  Discord, reconnexion automatique, activité effacée à la fermeture. Aucun
+  paquet réseau.
+- **Ports** : la variable `FLXSL_PORTS` (`48421,48422` par exemple) force une
+  autre plage de ports du serveur local ; sans elle, 47821 à 47824.
+- Android et iOS restent en 1.5.4 ; le bloc Discord du Studio est masqué hors
+  Windows.
+
 ## Nouveautés de la 1.5.4
 
 - **Bibliothèque persistante** : favoris, playlists et réglages sont écrits dans
@@ -180,6 +199,14 @@ catalogues ouverts et des flux de radios publiques. Les extraits SoundCloud de
 Oui. Le cyrillique est lu, enregistré et affiché tel quel dans la recherche, la
 bibliothèque, le Flow et l'historique. Un ancien titre russe enregistré avec des
 « ? » par une version précédente est récupéré automatiquement au démarrage.
+
+**Comment afficher ce que j'écoute sur Discord ?**
+Créez une application Discord nommée « FLXSL Sound » sur
+`discord.com/developers/applications`, copiez son Application ID, puis dans
+FLXSL Sound ouvrez Studio → Discord, collez l'ID et cliquez sur Appliquer.
+Discord doit être lancé sur le même PC. Tant que vous jouez un titre, il
+apparaît sur votre profil avec la progression ; Android et iOS ne sont pas
+concernés.
 
 **L'application demande-t-elle un compte ?**
 Non. Aucun compte FLXSL, aucun abonnement. Les favoris, playlists, couvertures et

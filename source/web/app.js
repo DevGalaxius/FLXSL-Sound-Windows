@@ -146,6 +146,7 @@ function snapshot() {
 // copie immédiate pour l'Android et pour les fermetures brutales.
 let serverPushTimer = 0;
 function pushServerState(payload) {
+  if (isNative) return; // Android n'a pas de serveur /api local.
   clearTimeout(serverPushTimer);
   serverPushTimer = setTimeout(() => {
     try {
@@ -338,6 +339,27 @@ const fmtNum = (n) => {
 
 const artStyle = (url) => (url ? `style="background-image:url('${esc(url)}')"` : "");
 
+// Vignettes de listes : sur Android, images plus petites et chargement
+// différé. Les fonds de héros gardent l'image d'origine via artStyle.
+function artSrc(url, small) {
+  let u = String(url || "");
+  if (!u) return "";
+  if (small && isNative) {
+    u = u
+      .replace("/hqdefault.jpg", "/mqdefault.jpg")
+      .replace("/maxresdefault.jpg", "/mqdefault.jpg")
+      .replace("/sddefault.jpg", "/mqdefault.jpg")
+      .replace("-t500x500.", "-t200x200.")
+      .replace("-t300x300.", "-t200x200.");
+  }
+  return u;
+}
+
+function artImg(url, small = false) {
+  const u = artSrc(url, small);
+  return u ? `<img src="${esc(u)}" loading="lazy" decoding="async" alt="">` : "";
+}
+
 let toastTimer = 0;
 function toast(msg) {
   el.toast.textContent = msg;
@@ -372,6 +394,48 @@ function sameId(a, b) {
   return a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
 }
 
+// Filtres de listes (favoris, téléchargements) : comparaison accent-insensible,
+// insensible à la casse, sur le titre, l'artiste et le genre déjà rendus.
+function foldText(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function filterBar(name, placeholder) {
+  return `
+    <div class="filter-bar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zm0 2.1a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zM15.9 15l5 5-1.5 1.4-5-5z"/></svg>
+      <input type="search" data-filter="${name}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" autocomplete="off" spellcheck="false" autocapitalize="none" enterkeyhint="search">
+      <button type="button" class="filter-clear" data-filter-clear="${name}" aria-label="Effacer la recherche">×</button>
+      <span class="filter-count mono" data-filter-count="${name}"></span>
+    </div>`;
+}
+
+function applyFilter(input) {
+  const name = input.dataset.filter;
+  const query = foldText(input.value.trim());
+  const rows = el.view.querySelectorAll(`[data-filter-item="${name}"]`);
+  let shown = 0;
+  rows.forEach((row) => {
+    const hay = row.dataset.filterText || row.textContent || "";
+    const hit = !query || foldText(hay).includes(query);
+    row.classList.toggle("is-hidden", !hit);
+    if (hit) shown++;
+    const num = row.querySelector(".track-num");
+    if (!num || row.classList.contains("on")) return;
+    if (!row.dataset.num) row.dataset.num = num.textContent.trim();
+    num.textContent = hit && query ? String(shown).padStart(2, "0") : String(row.dataset.num || "").padStart(2, "0");
+  });
+  const bar = input.closest(".filter-bar");
+  if (bar) bar.classList.toggle("has-value", !!query);
+  const count = el.view.querySelector(`[data-filter-count="${name}"]`);
+  if (count) count.textContent = query ? `${shown} / ${rows.length}` : "";
+  const empty = el.view.querySelector(`[data-filter-empty="${name}"]`);
+  if (empty) empty.hidden = !query || !rows.length || shown > 0;
+}
+
 const SOURCE_LABELS = { soundcloud: "SoundCloud", youtube: "YouTube", audius: "Audius", archive: "Archive", jamendo: "Jamendo", openverse: "Openverse", wikimedia: "Wikimedia", ccmixter: "ccMixter", fma: "FMA", hearthis: "HearThis", radio: "Radio", somafm: "SomaFM", radiofrance: "Radio France", nts: "NTS", radioparadise: "Radio Paradise", radioswiss: "Radio Swiss", kexp: "KEXP" };
 
 // Les listes de lecture sont stockées une seule fois par rendu. Avant, chaque
@@ -392,16 +456,19 @@ function registerTrackCtx(list) {
   return key;
 }
 
-function trackRow(t, i, ctx) {
+function trackRow(t, i, ctx, opts = {}) {
   const playing = S.player.current && sameId(S.player.current.id, t.id);
   const label = SOURCE_LABELS[t.source];
   const source = label || t.genre || "—";
   const ctxKey = registerTrackCtx(ctx);
+  const filterAttr = opts.filter
+    ? ` data-filter-item="${esc(opts.filter)}" data-filter-text="${esc([t.title, t.artist, source].filter(Boolean).join(" "))}"`
+    : "";
   return `
-    <div class="track ${playing ? "on" : ""}" data-track="${t.id}"${ctxKey ? ` data-ctx-key="${ctxKey}"` : ""}>
+    <div class="track ${playing ? "on" : ""}" data-track="${t.id}" data-num="${i + 1}"${filterAttr}${ctxKey ? ` data-ctx-key="${ctxKey}"` : ""}>
       <div class="track-num">${playing ? "▶" : String(i + 1).padStart(2, "0")}</div>
       <div class="track-main">
-        <div class="track-art" ${artStyle(t.artwork)}></div>
+        <div class="track-art">${artImg(t.artwork, true)}</div>
         <div class="track-txt">
           <div class="track-title">${esc(t.title)}</div>
           <div class="track-artist"><span class="track-artist-name">${esc(t.artist)}</span>${label ? `<span class="src-tag">${label}</span>` : ""}</div>
@@ -424,7 +491,7 @@ function trackRow(t, i, ctx) {
 function trackCard(t) {
   return `
     <article class="card" data-track="${t.id}" data-ctx='[]'>
-      <div class="card-art" ${artStyle(t.artwork)}>
+      <div class="card-art">${artImg(t.artwork, true)}
         <button class="card-play" aria-label="Lire">
           <svg viewBox="0 0 24 24"><path d="M8 5.2 19 12 8 18.8z"/></svg>
         </button>
@@ -437,7 +504,7 @@ function trackCard(t) {
 function artistCard(a) {
   return `
     <article class="card" data-artist="${a.id}">
-      <div class="card-art" ${artStyle(a.artwork)}></div>
+      <div class="card-art">${artImg(a.artwork, true)}</div>
       <div class="card-title">${esc(a.title)}</div>
       <div class="card-sub">Artiste · ${fmtNum(a.followers)} abonnés</div>
     </article>`;
@@ -446,7 +513,7 @@ function artistCard(a) {
 function playlistCard(p) {
   return `
     <article class="card" data-playlist="${p.id}">
-      <div class="card-art" ${artStyle(p.artwork)}>
+      <div class="card-art">${artImg(p.artwork, true)}
         <span class="card-kind">Playlist</span>
       </div>
       <div class="card-title">${esc(p.title)}</div>
@@ -1334,30 +1401,61 @@ function viewWelcome() {
     <p class="onboard-note mono">0 publicité · 0 compte · qualité HLS</p>`;
 }
 
-async function viewHome(seq = routeSeq) {
-  setNav("home");
-  if (!hasTaste()) return viewWelcome();
+// Le fil d'accueil est coûteux : plusieurs catalogues sont interrogés en
+// parallèle. On garde le dernier résultat pour afficher l'accueil
+// instantanément et on ne relance le calcul que si les graines changent ou
+// après HOME_TTL. Le cache disque couvre aussi le redémarrage de l'app.
+const HOME_TTL = 10 * 60_000;
+const HOME_MAX_AGE = 24 * 60 * 60_000;
+const HOME_STORE_KEY = "flxsl-home-feed-v1";
 
-  el.view.innerHTML = `
-    <div class="eyebrow">Session FLXSL</div>
-    <h1 class="h1">Votre fil.</h1>
-    <p class="sub">Construit par vos recherches et vos écoutes.</p>
-    <div style="margin-top:26px">${skeleton()}</div>`;
-
-  let data = { rails: [] };
-  let networkError = null;
+function readHomeCache() {
   try {
-    data = await personalFeed(recommendationSeeds());
-  } catch (e) {
-    networkError = e;
+    const parsed = JSON.parse(localStorage.getItem(HOME_STORE_KEY) || "null");
+    if (!parsed || !parsed.data || !Array.isArray(parsed.data.rails)) return null;
+    const at = Number(parsed.at) || 0;
+    if (Date.now() - at > HOME_MAX_AGE) return null;
+    return { key: String(parsed.key || ""), at, data: parsed.data };
+  } catch {
+    return null;
   }
-  // Une navigation pendant le chargement ne doit pas être écrasée par
-  // l'ancienne vue quand sa requête se termine.
-  if (seq !== routeSeq) return;
+}
 
-  S.done.home = (data.rails || []).flatMap((r) => r.items || []);
+let homeCache = readHomeCache();
+let homeFeedPromise = null;
+let homeFeedKey = "";
+
+function saveHomeCache() {
+  if (!homeCache) return;
+  try {
+    localStorage.setItem(HOME_STORE_KEY, JSON.stringify(homeCache));
+  } catch {
+    // Quota atteint : la copie mémoire suffit pour la session.
+  }
+}
+
+function fetchHomeFeed(seeds, key) {
+  if (homeFeedPromise && homeFeedKey === key) return homeFeedPromise;
+  homeFeedKey = key;
+  homeFeedPromise = personalFeed(seeds).then(
+    (data) => {
+      homeFeedPromise = null;
+      homeFeedKey = "";
+      return data;
+    },
+    (err) => {
+      homeFeedPromise = null;
+      homeFeedKey = "";
+      throw err;
+    }
+  );
+  return homeFeedPromise;
+}
+
+function renderHomeFeed(data, networkError = null) {
+  S.done.home = (data?.rails || []).flatMap((r) => r.items || []);
   const recent = (S.played || []).slice(0, 12);
-  const first = recent[0] || data.rails?.[0]?.items?.[0] || null;
+  const first = recent[0] || data?.rails?.[0]?.items?.[0] || null;
 
   const hero = first
     ? `
@@ -1381,7 +1479,7 @@ async function viewHome(seq = routeSeq) {
   const recentRail = recent.length
     ? railSection("Reprendre l'écoute", recent, "track", "Votre historique")
     : "";
-  const rails = (data.rails || [])
+  const rails = (data?.rails || [])
     .map((r) => railSection(r.title, r.items, "track", r.subtitle || ""))
     .join("");
 
@@ -1395,6 +1493,7 @@ async function viewHome(seq = routeSeq) {
       </div>
     </div>`;
 
+  const scroll = el.view.scrollTop;
   el.view.innerHTML = `
     <div class="eyebrow">Session FLXSL</div>
     <h1 class="h1">Votre fil.</h1>
@@ -1403,12 +1502,55 @@ async function viewHome(seq = routeSeq) {
     ${hero}
     ${recentRail}
     ${rails || (recent.length ? "" : empty)}`;
+  el.view.scrollTop = scroll;
+}
+
+async function viewHome(seq = routeSeq) {
+  setNav("home");
+  if (!hasTaste()) return viewWelcome();
+
+  const seeds = recommendationSeeds();
+  const key = JSON.stringify(seeds);
+  const cached = homeCache && Date.now() - homeCache.at < HOME_MAX_AGE ? homeCache : null;
+
+  // Affichage immédiat du dernier fil : aucun squelette à chaque retour.
+  if (cached) renderHomeFeed(cached.data);
+  else
+    el.view.innerHTML = `
+      <div class="eyebrow">Session FLXSL</div>
+      <h1 class="h1">Votre fil.</h1>
+      <p class="sub">Construit par vos recherches et vos écoutes.</p>
+      <div style="margin-top:26px">${skeleton()}</div>`;
+
+  // Données encore valables pour ces graines : aucun appel réseau.
+  if (cached && cached.key === key && Date.now() - cached.at < HOME_TTL) return;
+
+  let data = null;
+  let networkError = null;
+  try {
+    data = await fetchHomeFeed(seeds, key);
+  } catch (e) {
+    networkError = e;
+  }
+  // Une navigation pendant le chargement ne doit pas écraser la vue active.
+  if (seq !== routeSeq) return;
+
+  if (!data) {
+    if (!cached) renderHomeFeed({ rails: [] }, networkError);
+    return;
+  }
+  homeCache = { key, at: Date.now(), data };
+  saveHomeCache();
+  // Cache présent : la vue reste stable pendant que les données se
+  // rafraîchissent. Le prochain passage sur l'accueil les affichera.
+  if (!cached) renderHomeFeed(data);
 }
 
 // ------------------------------------------------------------- search view
 
 let searchTimer = 0;
 let searchKind = "tracks";
+const SEARCH_LIMIT = 30;
 let lastQuery = "";
 let lastRenderedQuery = "";
 let searchSeq = 0;
@@ -1442,6 +1584,51 @@ async function runSearch(q) {
   if (!out) return;
   const rseq = routeSeq;
   const sseq = ++searchSeq;
+  const kind = searchKind;
+  const stillCurrent = () => rseq === routeSeq && sseq === searchSeq && kind === searchKind;
+
+  let paintedList = "";
+  let paintedFinal = false;
+  let finished = false;
+  const paint = (items, final = true) => {
+    if (!stillCurrent()) return;
+    const list = items || [];
+    // Les sources rapides arrivent l'une après l'autre. Si la liste finale
+    // est identique au dernier partiel, retirer seulement la mention en
+    // cours plutôt que reconstruire toutes les lignes.
+    const body = `${kind}:${list.map((t) => t.id).join("|")}`;
+    if (body === paintedList) {
+      if (final && !paintedFinal) {
+        out.querySelector(".search-more")?.remove();
+        paintedFinal = true;
+      }
+      return;
+    }
+    paintedList = body;
+    paintedFinal = final;
+    if (!list.length) {
+      out.innerHTML = `<div class="empty"><h2 class="h2">Rien trouvé</h2><p>Essayez un autre terme.</p></div>`;
+      return;
+    }
+    const more = final || list.length >= SEARCH_LIMIT ? "" : `<p class="mono search-more">Autres sources en cours…</p>`;
+    if (kind === "tracks") {
+      out.innerHTML = `
+        <div class="rail-head"><h2 class="h2">Titres</h2><span class="mono">${list.length} résultats</span></div>
+        <div class="tracks">
+          <div class="tracks-head"><div>#</div><div>Titre</div><div class="col-album">Genre</div><div>Durée</div></div>
+          ${list.map((t, i) => trackRow(t, i, list)).join("")}
+        </div>${more}`;
+      return;
+    }
+    if (kind === "users") {
+      out.innerHTML = `<div class="rail-head"><h2 class="h2">Artistes</h2><span class="mono">${list.length}</span></div>
+        <div class="grid-cards">${list.map(artistCard).join("")}</div>`;
+      return;
+    }
+    out.innerHTML = `<div class="rail-head"><h2 class="h2">Playlists</h2><span class="mono">${list.length}</span></div>
+      <div class="grid-cards">${list.map(playlistCard).join("")}</div>`;
+  };
+
   try {
     if (!q.trim()) {
       lastRenderedQuery = "";
@@ -1449,34 +1636,25 @@ async function runSearch(q) {
       return;
     }
     lastRenderedQuery = q;
+    // Recherche lancée depuis une zone vide : afficher tout de suite un
+    // squelette, sinon l'écran reste noir pendant la première réponse.
+    if (!out.children.length) out.innerHTML = skeleton(8);
     let items;
-    if (searchKind === "users") items = await searchUsers(q, 30);
-    else if (searchKind === "playlists") items = await searchPlaylists(q, 30);
-    else items = await searchTracks(q, 30);
+    if (kind === "users") items = await searchUsers(q, SEARCH_LIMIT);
+    else if (kind === "playlists") items = await searchPlaylists(q, SEARCH_LIMIT);
+    else {
+      // Les sources rapides s'affichent dès qu'elles répondent, sur toutes
+      // les plateformes ; les sources lentes complètent ensuite la liste.
+      const opts = { onPartial: (partial) => { if (!finished && partial.length) paint(partial, false); } };
+      items = await searchTracks(q, SEARCH_LIMIT, 0, opts);
+    }
 
-    if (rseq !== routeSeq || sseq !== searchSeq) return;
-    if (!items.length) {
-      out.innerHTML = `<div class="empty"><h2 class="h2">Rien trouvé</h2><p>Essayez un autre terme.</p></div>`;
-      return;
-    }
-    if (searchKind === "tracks") {
-      out.innerHTML = `
-        <div class="rail-head"><h2 class="h2">Titres</h2><span class="mono">${items.length} résultats</span></div>
-        <div class="tracks">
-          <div class="tracks-head"><div>#</div><div>Titre</div><div class="col-album">Genre</div><div>Durée</div></div>
-          ${items.map((t, i) => trackRow(t, i, items)).join("")}
-        </div>`;
-      return;
-    }
-    if (searchKind === "users") {
-      out.innerHTML = `<div class="rail-head"><h2 class="h2">Artistes</h2><span class="mono">${items.length}</span></div>
-        <div class="grid-cards">${items.map(artistCard).join("")}</div>`;
-      return;
-    }
-    out.innerHTML = `<div class="rail-head"><h2 class="h2">Playlists</h2><span class="mono">${items.length}</span></div>
-      <div class="grid-cards">${items.map(playlistCard).join("")}</div>`;
+    finished = true;
+    if (!stillCurrent()) return;
+    paint(items);
   } catch (e) {
-    if (rseq !== routeSeq || sseq !== searchSeq) return;
+    finished = true;
+    if (!stillCurrent()) return;
     lastRenderedQuery = "";
     out.innerHTML = `<div class="empty"><h2 class="h2">Erreur</h2><p>${esc(e.message)}</p></div>`;
   }
@@ -1510,7 +1688,7 @@ function viewLibrary() {
               .map(
                 (p) => `
             <article class="card" data-local-playlist="${p.id}">
-              <div class="card-art" ${artStyle(p.art)}>
+              <div class="card-art">${artImg(p.art, true)}
                 <span class="card-kind">Locale</span>
                 <button class="card-play" data-act="play-local" data-id="${p.id}" aria-label="Lire depuis le début">
                   <svg viewBox="0 0 24 24"><path d="M8 5.2 19 12 8 18.8z"/></svg>
@@ -1532,9 +1710,14 @@ function viewLibrary() {
       </header>
       ${
         liked.length
-          ? `<div class="tracks">
+          ? `${filterBar("favorites", "Rechercher dans les favoris")}
+            <div class="tracks">
               <div class="tracks-head"><div>#</div><div>Titre</div><div class="col-album">Genre</div><div>Durée</div></div>
-              ${liked.map((t, i) => trackRow(t, i, liked)).join("")}
+              ${liked.map((t, i) => trackRow(t, i, liked, { filter: "favorites" })).join("")}
+            </div>
+            <div class="empty filter-empty" data-filter-empty="favorites" hidden>
+              <h2 class="h2">Aucun favori trouvé</h2>
+              <p>Essayez un autre titre ou artiste.</p>
             </div>`
           : `<div class="empty"><h2 class="h2">Rien d'aimé</h2><p>Le cœur dans la barre de lecture remplit cette liste.</p></div>`
       }
@@ -1686,8 +1869,8 @@ async function viewDownloads(seq = routeSeq) {
   const list = rows
     .map(
       (r) => `
-      <div class="dl-row" data-dl-play="${r.id}" data-track="${r.track.id}" data-ctx='[]'>
-        <div class="dl-art" ${artStyle(r.track.artwork)}></div>
+      <div class="dl-row" data-filter-item="downloads" data-filter-text="${esc(`${r.track.title} ${r.track.artist}`)}" data-dl-play="${r.id}" data-track="${r.track.id}" data-ctx='[]'>
+        <div class="dl-art">${artImg(r.track.artwork, true)}</div>
         <div class="dl-main">
           <div class="dl-title">${esc(r.track.title)}</div>
           <div class="dl-sub">${esc(r.track.artist)} · ${fmtBytes(r.bytes)} · ${r.kind === "hls" ? "HLS" : "fichier"}</div>
@@ -1712,7 +1895,12 @@ async function viewDownloads(seq = routeSeq) {
     </div>
     ${
       rows.length
-        ? `<div class="dl-list">${list}</div>`
+        ? `${filterBar("downloads", "Rechercher dans les téléchargements")}
+          <div class="dl-list">${list}</div>
+          <div class="empty filter-empty" data-filter-empty="downloads" hidden>
+            <h2 class="h2">Aucun téléchargement trouvé</h2>
+            <p>Essayez un autre titre ou artiste.</p>
+          </div>`
         : error
           ? `<div class="empty"><h2 class="h2">Stockage indisponible</h2><p>${esc(error.message)}</p></div>`
           : `<div class="empty">
@@ -2291,7 +2479,17 @@ audio.addEventListener("progress", () => {
 });
 
 audio.addEventListener("play", () => document.body.classList.add("playing"));
-audio.addEventListener("pause", () => document.body.classList.remove("playing"));
+audio.addEventListener("playing", () => {
+  rpcEngaged = true;
+  queuePresence();
+});
+audio.addEventListener("pause", () => {
+  document.body.classList.remove("playing");
+  queuePresence(true);
+});
+audio.addEventListener("seeked", () => queuePresence(true));
+audio.addEventListener("durationchange", () => queuePresence());
+audio.addEventListener("loadedmetadata", () => queuePresence());
 audio.addEventListener("ended", () => playNext(true));
 audio.addEventListener("error", () => {
   if (!hls && currentStream?.progressive && audio.src !== currentStream.progressive) {
@@ -2338,6 +2536,7 @@ window.__FLX_PLAYER__ = (payload) => {
 
   const d = nativeState.duration || S.player.current?.duration || 0;
   const live = !!S.player.current?.live;
+  queuePresence(true);
   if (live) {
     el.timeNow.textContent = "—";
     el.timeTotal.textContent = "DIRECT";
@@ -2354,6 +2553,175 @@ window.__FLX_PLAYER__ = (payload) => {
 
 if (nativePlayer) {
   nativeBridge.volume(S.player.volume);
+}
+
+// ------------------------------------------------- Discord Rich Presence
+// L'application Windows relaie l'état de lecture au client Discord via le
+// serveur local (presence.mjs) : titre, artiste, pochette, progression.
+// Guardé sur l'origine locale : rien ne part d'Android, d'iOS ni d'une page.
+const rpcLocal =
+  !isNative &&
+  !window.FLX_NATIVE_APP &&
+  /^https?:$/.test(location.protocol) &&
+  /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+
+// Android, iOS et la page publique n'ont pas de serveur local : le bloc
+// Discord du Studio n'y a aucun sens.
+if (!rpcLocal) {
+  const rpcSectionEl = $("#rpcSection");
+  if (rpcSectionEl) rpcSectionEl.style.display = "none";
+}
+
+let rpcEngaged = false;
+let rpcTimer = 0;
+let rpcLastBody = "";
+let rpcState = { ok: false, enabled: true, effective: "", connected: false, state: "idle", detail: "" };
+let rpcPollTimer = 0;
+
+function rpcPayload() {
+  const t = S.player.current;
+  if (!t || !rpcEngaged) return { playing: false };
+  const native = nativePlayer || nativeActive;
+  const live = !!t.live;
+  const duration = live ? 0 : (native ? nativeState.duration : audio.duration) || t.duration || 0;
+  const position = native ? nativeState.position : audio.currentTime || 0;
+  const playing = native ? !!nativeState.playing : !audio.paused && !audio.ended;
+  return {
+    playing,
+    live,
+    title: t.title || "",
+    artist: t.artist || "",
+    art: t.artwork || "",
+    source: t.source || "",
+    durationMs: Math.max(0, Math.round((Number(duration) || 0) * 1000)),
+    positionMs: Math.max(0, Math.round((Number(position) || 0) * 1000)),
+  };
+}
+
+function queuePresence(force = false) {
+  if (!rpcLocal) return;
+  clearTimeout(rpcTimer);
+  rpcTimer = setTimeout(() => {
+    let body = "";
+    try {
+      body = JSON.stringify(rpcPayload());
+    } catch {
+      return;
+    }
+    if (!force && body === rpcLastBody) return;
+    rpcLastBody = body;
+    try {
+      fetch("/api/presence", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        cache: "no-store",
+        keepalive: true,
+      }).catch(() => {});
+    } catch {}
+  }, 90);
+}
+
+const RPC_STATE_LABELS = {
+  connected: "Connecté à Discord",
+  connecting: "Connexion à Discord…",
+  "no-discord": "Discord introuvable — ouvrez le client Discord",
+  "invalid-id": "ID d'application refusé par Discord",
+  "missing-id": "Ajoutez l'ID de votre application Discord",
+  disabled: "Statut Discord désactivé",
+  idle: "En attente",
+  unsupported: "Réservé à l'application Windows",
+};
+
+function paintPresence() {
+  const box = $("#rpcStatus");
+  if (!box) return;
+  const st = rpcState?.state || "idle";
+  box.textContent = RPC_STATE_LABELS[st] || rpcState?.detail || "En attente";
+  box.className =
+    "rpc-status mono " + (st === "connected" ? "ok" : st === "invalid-id" ? "err" : st === "connecting" || st === "no-discord" || st === "missing-id" ? "warn" : "");
+}
+
+async function refreshPresenceStatus() {
+  if (!rpcLocal) return rpcState;
+  try {
+    const r = await fetch("/api/presence", { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    rpcState = await r.json();
+  } catch {
+    rpcState = { ...rpcState, state: "unsupported" };
+  }
+  paintPresence();
+  return rpcState;
+}
+
+async function syncPresenceConfig() {
+  if (!rpcLocal) return;
+  const st = await refreshPresenceStatus();
+  const toggle = $("#rpcToggle");
+  const input = $("#rpcClientId");
+  if (toggle) toggle.checked = st.enabled !== false;
+  if (input && document.activeElement !== input) input.value = st.effective || st.clientId || "";
+  paintPresence();
+}
+
+async function postPresenceConfig(patch) {
+  if (!rpcLocal) return;
+  try {
+    const r = await fetch("/api/presence/config", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(patch),
+      cache: "no-store",
+    });
+    const out = await r.json().catch(() => null);
+    if (!r.ok) {
+      const box = $("#rpcStatus");
+      if (box) {
+        box.textContent = out?.error || "Réglage refusé";
+        box.className = "rpc-status mono err";
+      }
+      return;
+    }
+    rpcState = out || rpcState;
+    const toggle = $("#rpcToggle");
+    if (toggle && typeof out?.enabled === "boolean") toggle.checked = out.enabled;
+    const input = $("#rpcClientId");
+    if (input && patch.clientId !== undefined && document.activeElement !== input) input.value = out.effective || "";
+    paintPresence();
+  } catch {
+    const box = $("#rpcStatus");
+    if (box) {
+      box.textContent = "Serveur local injoignable";
+      box.className = "rpc-status mono err";
+    }
+  }
+}
+
+function applyPresenceConfig() {
+  const input = $("#rpcClientId");
+  if (!input) return;
+  const id = input.value.trim();
+  if (id && !/^\d{17,20}$/.test(id)) {
+    const box = $("#rpcStatus");
+    if (box) {
+      box.textContent = "ID invalide — 17 à 20 chiffres attendus";
+      box.className = "rpc-status mono err";
+    }
+    return;
+  }
+  postPresenceConfig({ clientId: id });
+}
+
+function startPresencePoll() {
+  if (!rpcLocal) return;
+  stopPresencePoll();
+  rpcPollTimer = setInterval(refreshPresenceStatus, 2500);
+}
+
+function stopPresencePoll() {
+  clearInterval(rpcPollTimer);
+  rpcPollTimer = 0;
 }
 
 function updateVolumeUi() {
@@ -2470,7 +2838,7 @@ function addToPlaylist(track) {
       ${S.lib.playlists
         .map(
           (p) => `<div class="row-card" data-add-to="${p.id}" data-track-id="${track.id}">
-            <div class="row-art" ${artStyle(p.art)}></div>
+            <div class="row-art">${artImg(p.art, true)}</div>
             <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-sub">${p.trackIds.length} titres</div></div>
           </div>`
         )
@@ -2560,7 +2928,7 @@ function openQueue() {
           ? q
               .map(
                 (t, i) => `<div class="row-card" data-queue="${i}">
-                  <div class="row-art" ${artStyle(t.artwork)}></div>
+                  <div class="row-art">${artImg(t.artwork, true)}</div>
                   <div class="row-main"><div class="row-title">${esc(t.title)}</div><div class="row-sub">${esc(t.artist)}</div></div>
                   <div class="row-meta">${fmt(t.duration)}</div>
                 </div>`
@@ -2579,12 +2947,14 @@ function openStudio() {
   el.studio.setAttribute("aria-hidden", "false");
   syncStudio();
   syncOverlay();
+  startPresencePoll();
 }
 
 function closeStudio() {
   el.studio.classList.remove("open");
   el.studio.setAttribute("aria-hidden", "true");
   syncOverlay();
+  stopPresencePoll();
 }
 
 function syncOverlay() {
@@ -2674,6 +3044,7 @@ function syncStudio() {
   $("#dotsToggle").checked = S.ui.dots;
   $("#clockToggle").checked = S.ui.clock;
   $$("#accentRow button").forEach((b) => b.classList.toggle("on", b.dataset.accent === S.ui.accent));
+  syncPresenceConfig();
 }
 
 function pickFile(accept, cb) {
@@ -2904,6 +3275,9 @@ document.addEventListener("click", async (ev) => {
       case "close-studio":
         closeStudio();
         return;
+      case "rpc-apply":
+        applyPresenceConfig();
+        return;
       case "pick-image":
         if (isNative && nativeBridge && nativeBridge.pickImage) {
           nativeBridge.pickImage();
@@ -3062,6 +3436,37 @@ document.addEventListener("click", (ev) => {
     const tr = findTrackById(addBtn.dataset.openAdd);
     if (tr) addToPlaylist(tr);
   }
+});
+
+// filtres locaux des listes (favoris, téléchargements)
+el.view.addEventListener("input", (ev) => {
+  const input = ev.target.closest?.("[data-filter]");
+  if (input) applyFilter(input);
+});
+
+el.view.addEventListener("click", (ev) => {
+  const clear = ev.target.closest?.("[data-filter-clear]");
+  if (!clear) return;
+  const input = el.view.querySelector(`[data-filter="${clear.dataset.filterClear}"]`);
+  if (!input) return;
+  input.value = "";
+  applyFilter(input);
+  input.focus();
+});
+
+el.view.addEventListener("keydown", (ev) => {
+  const input = ev.target.closest?.("[data-filter]");
+  if (!input) return;
+  if (ev.key === "Escape") {
+    ev.stopPropagation();
+    if (input.value) {
+      input.value = "";
+      applyFilter(input);
+    } else {
+      input.blur();
+    }
+  }
+  if (ev.key === "Enter") ev.preventDefault();
 });
 
 // search
@@ -3264,6 +3669,17 @@ $("#clockToggle").addEventListener("change", (ev) => {
   save();
 });
 
+$("#rpcToggle").addEventListener("change", (ev) => {
+  postPresenceConfig({ enabled: ev.target.checked });
+});
+
+$("#rpcClientId").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    applyPresenceConfig();
+  }
+});
+
 function renderDotsCss() {
   const styleId = "dots-override";
   let tag = document.getElementById(styleId);
@@ -3438,13 +3854,11 @@ function sanitizeFlowQueue() {
 }
 
 async function boot() {
-  await loadPersisted();
-  // Réparation courte : les anciens titres cyrilliques ont été enregistrés
-  // avec des « ? ». On attend au plus 5 s, la suite continue en fond.
-  await Promise.race([
-    repairCorruptedLibrary().catch(() => 0),
-    new Promise((resolve) => setTimeout(resolve, 5000)),
-  ]);
+  // Android lit son état local immédiatement : aucun aller-retour réseau ne
+  // doit retarder le premier écran. Sur PC, l'état serveur reste prioritaire.
+  if (isNative) load();
+  else await loadPersisted();
+
   sanitizeFlowQueue();
   S.dlIds = window.FLXDL ? FLXDL.ids : new Set();
   if (window.FLXDL) {
@@ -3470,12 +3884,37 @@ async function boot() {
     S.player.current = last;
   }
 
+  if (!isNative) {
+    // Réparation courte côté PC : les anciens titres cyrilliques ont été
+    // enregistrés avec des « ? ». On attend au plus 5 s, la suite continue
+    // en fond. Sur Android, elle passe après le premier écran.
+    await Promise.race([
+      repairCorruptedLibrary().catch(() => 0),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
+  }
+
   route();
   setTimeout(applyWall, 100);
+
+  if (isNative) {
+    // La réparation ne rafraîchit que les vues où elle est visible.
+    setTimeout(() => {
+      repairCorruptedLibrary()
+        .then((fixed) => {
+          if (!fixed) return;
+          renderRailPlaylists();
+          const head = parseHash().parts[0];
+          if (head === "library" || head === "downloads" || head === "local") route();
+        })
+        .catch(() => {});
+    }, 1500);
+  }
 }
 
 window.addEventListener("beforeunload", () => {
   save();
+  if (isNative) return;
   try {
     // sendBeacon plafonne à 64 Ko : au-delà, le PUT différé de save() fait foi.
     const payload = snapshot();

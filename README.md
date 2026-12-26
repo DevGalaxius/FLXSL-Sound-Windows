@@ -14,7 +14,7 @@
   <a href="https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest">
     <img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows-ff2b2b?style=for-the-badge" alt="Télécharger FLXSL Sound pour Windows">
   </a>
-  <img src="https://img.shields.io/badge/version-1.5.4-f4f2ee?style=for-the-badge" alt="Version 1.5.4">
+  <img src="https://img.shields.io/badge/version-1.5.5-f4f2ee?style=for-the-badge" alt="Version 1.5.5">
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20%C2%B7%2064%20bits-0078D4?style=for-the-badge" alt="Windows 10 et 11, 64 bits">
 </p>
 
@@ -50,11 +50,12 @@ téléchargements restent sur votre machine.
 
 ### Télécharger
 
-La version officielle est **1.5.4**, publiée le 10 décembre 2026.
+La version officielle est **1.5.5**, publiée le 26 décembre 2026.
 
 | Fichier | Taille | À quoi ça sert |
 | --- | ---: | --- |
-| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 132,7 Mio | **Recommandé.** Dossier complet décompressé : `FLXSL Sound.exe`, `resources/`, `locales/`, guides et captures. |
+| [`FLXSL-Sound-1.5.5-portable.exe`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 93,3 Mio | Exécutable unique portable : serveur local et fenêtre, rien à côté. |
+| [`FLXSL-Sound-1.5.5-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 136,7 Mio | **Recommandé.** Dossier complet décompressé : `FLXSL Sound.exe`, `resources/`, `locales/`, Android, iOS, guides et captures. |
 | `SHA256SUMS.txt` | 1 Kio | Empreintes SHA-256 des fichiers publiés. |
 
 > **Ne séparez pas l'exécutable de son dossier.** Décompressez l'archive,
@@ -72,6 +73,7 @@ La version officielle est **1.5.4**, publiée le 10 décembre 2026.
 | `web/` | Interface et code partagé |
 | `Documentation/` | Guides, avertissement et captures |
 | `Android/FLXSL-Sound.apk` | Version Android 1.5.4 · code 11 |
+| `FLXSL-Sound-1.5.4-ios.ipa` | Version iOS 1.5.4 · build 11 (non signé) |
 | `SHA256.txt` | Empreintes de vérification |
 
 Aucun `.cmd`, aucun `.bat`, aucun script PowerShell n'est nécessaire au
@@ -79,7 +81,7 @@ lancement.
 
 ### Installation Windows
 
-1. **Décompresser** `FLXSL-Sound-1.5.4-Windows.zip` dans un emplacement stable.
+1. **Décompresser** `FLXSL-Sound-1.5.5-Windows.zip` dans un emplacement stable, ou lancer directement `FLXSL-Sound-1.5.5-portable.exe`.
 2. **Lancer** `FLXSL Sound.exe` par double-clic. La fenêtre s'ouvre après le
    démarrage du serveur local sur `127.0.0.1` (port 47821, ou le suivant s'il est
    occupé). Aucune installation, aucun droit administrateur.
@@ -93,6 +95,41 @@ lancement.
 Formulaires de retrait de faux positif :
 [Avast](https://www.avast.com/false-positive-file-form.php) ·
 [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+### Nouveautés de la version 1.5.5
+
+#### Statut Discord (Rich Presence)
+
+Sous Windows, quand vous écoutez un titre, votre profil Discord affiche
+**Écoute FLXSL Sound** avec le titre, l'artiste, la pochette et la barre de
+progression. En pause, le titre reste affiché sans barre ; à la reprise, la
+progression repart de l'endroit courant. Les webradios en direct restent
+affichées sans fin et un titre sans pochette montre le logo FLXSL Sound.
+
+#### Réglage dans le Studio
+
+Créez une application Discord nommée « FLXSL Sound » sur
+`discord.com/developers/applications`, copiez son **Application ID**, puis dans
+FLXSL Sound ouvrez **Studio → Discord**, collez l'ID et cliquez sur **Appliquer**.
+L'état s'affiche sous le champ (connecté, ID refusé, Discord introuvable,
+désactivé). Le réglage est conservé dans `%APPDATA%\FLXSL Sound\discord.json`.
+
+La connexion passe par le tube local du client Discord
+(`\\.\pipe\discord-ipc-0` à `9`) : aucun paquet réseau, aucune dépendance, et une
+reconnexion automatique si Discord démarre après FLXSL Sound. La fermeture de
+l'application efface le statut. Discord doit tourner sur le même PC ; Android et
+iOS restent en 1.5.4 et n'affichent pas le bloc Discord.
+
+#### Ports du serveur local
+
+La variable `FLXSL_PORTS` (`48421,48422` par exemple) force une autre plage de
+ports du serveur local, pour un diagnostic ou deux instances côte à côte ; sans
+elle, rien ne change (47821 à 47824).
+
+#### Ce qui ne change pas
+
+Catalogue, Flow, DIRECT, téléchargements, Studio et crédit FLXSL sont identiques
+à la 1.5.4. Android et iOS restent en 1.5.4.
 
 ### Nouveautés de la version 1.5.4
 
@@ -184,7 +221,7 @@ des catalogues ouverts et des flux de radios publiques. Les extraits SoundCloud 
 ### Données et désinstallation
 
 - Données Windows : `%APPDATA%\FLXSL Sound` (favoris, playlists, couvertures,
-  téléchargements, journal).
+  téléchargements, journal, réglage Discord `discord.json`).
 - Supprimer le dossier décompressé suffit. Les données restent dans `%APPDATA%`
   si vous voulez les conserver.
 
@@ -233,11 +270,13 @@ Get-FileHash ".\Android\FLXSL-Sound.apk" -Algorithm SHA256
 Get-FileHash ".\resources\bin\yt-dlp.exe" -Algorithm SHA256
 ```
 
-Empreintes de la version 1.5.4 :
+Empreintes de la version 1.5.5 :
 
 ```
-2BCB8E2601CC0A1E6F16161B53E9059DF5E836D7CA8B5016B089DE4522E77326  FLXSL Sound.exe
-A1B482AED4F0FF2D847D15EA746A38F12BDF1D3B4AAB3242046B68DA8BA27185  Android\FLXSL-Sound.apk
+20A8874321E031053C9D7D46FDDA1FA929F4CEA1C0AF0626FF84B581F6252EAF  FLXSL-Sound-1.5.5-portable.exe
+28381C64A477CC19284B8D9158C47496929C7C9DC30A136B1594E99F143B8650  FLXSL-Sound-1.5.5-Windows.zip
+90591BF79828D087F6D119008BD3BA912693FE498CE540A81BEF827D7B46D75C  FLXSL Sound.exe
+CAD819F595B0E76AD8CC25512576DEF6871BF629D95BA7A8857E91E674668367  Android\FLXSL-Sound.apk
 ```
 
 ### Compiler depuis les sources
@@ -250,9 +289,10 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch-yt-dlp.ps1
 npm run dist
 ```
 
-Le résultat est produit dans `desktop-dist\win-unpacked\`. Le build publié est
-celui de ce dossier, sans auto-extracteur : l'archive de release est un ZIP du
-dossier `win-unpacked`.
+Le résultat est produit dans `desktop-dist\win-unpacked\` et en exécutable
+portable `desktop-dist\FLXSL-Sound-<version>-portable.exe`. La release publie les
+deux : le portable et un ZIP du dossier `win-unpacked`, complété par Android, iOS
+et la documentation.
 
 ---
 
@@ -272,11 +312,12 @@ Favourites, playlists, artwork, settings and downloads stay on your machine.
 
 ### Download
 
-The official version is **1.5.4**, released on 10 December 2026.
+The official version is **1.5.5**, released on 26 December 2026.
 
 | File | Size | Purpose |
 | --- | ---: | --- |
-| [`FLXSL-Sound-1.5.4-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 132.7 MiB | **Recommended.** Full unpacked folder: `FLXSL Sound.exe`, `resources/`, `locales/`, guides and screenshots. |
+| [`FLXSL-Sound-1.5.5-portable.exe`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 93.3 MiB | Single portable executable: local server and window, nothing beside it. |
+| [`FLXSL-Sound-1.5.5-Windows.zip`](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/latest) | 136.7 MiB | **Recommended.** Full unpacked folder: `FLXSL Sound.exe`, `resources/`, `locales/`, Android, iOS, guides and screenshots. |
 | `SHA256SUMS.txt` | 1 KiB | SHA-256 checksums for the published files. |
 
 > **Do not separate the executable from its folder.** Extract the archive, keep
@@ -284,7 +325,7 @@ The official version is **1.5.4**, released on 10 December 2026.
 
 ### Windows installation
 
-1. **Extract** `FLXSL-Sound-1.5.4-Windows.zip` to a stable location.
+1. **Extract** `FLXSL-Sound-1.5.5-Windows.zip` to a stable location, or run `FLXSL-Sound-1.5.5-portable.exe` directly.
 2. **Launch** `FLXSL Sound.exe`. The window opens after the local server starts
    on `127.0.0.1` (port 47821, or the next free port). No installation, no admin
    rights.
@@ -297,6 +338,29 @@ The official version is **1.5.4**, released on 10 December 2026.
 False-positive forms:
 [Avast](https://www.avast.com/false-positive-file-form.php) ·
 [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+### What's new in 1.5.5
+
+- **Discord Rich Presence (Windows).** While a track plays, your Discord profile
+  shows **Listening to FLXSL Sound** with the title, artist, artwork and progress
+  bar. Pausing keeps the title without the bar; resuming restores progress from
+  the current position. Live web radios stay displayed without an end time, and a
+  track without artwork falls back to the FLXSL Sound logo.
+- **Studio setting.** Create a Discord application named “FLXSL Sound” at
+  `discord.com/developers/applications`, copy its **Application ID**, then open
+  **Studio → Discord** in FLXSL Sound, paste the ID and click **Apply**. The
+  status line reports connected, rejected ID, Discord not found or disabled. The
+  setting is saved in `%APPDATA%\FLXSL Sound\discord.json`.
+- **Local connection only.** The app talks to the Discord client through its
+  local named pipe (`\\.\pipe\discord-ipc-0` to `9`), reconnects automatically if
+  Discord starts later, and clears the activity on exit. No extra network
+  traffic, no dependency. Discord must run on the same PC; Android and iOS stay
+  on 1.5.4 and hide the Discord section.
+- **Local ports.** `FLXSL_PORTS` (for example `48421,48422`) overrides the local
+  server port list for diagnostics or side-by-side instances; default remains
+  47821 to 47824.
+- **Unchanged:** catalogue, Flow, DIRECT, downloads, Studio and the FLXSL credit.
+  Android and iOS remain 1.5.4.
 
 ### What's new in 1.5.4
 
@@ -335,7 +399,7 @@ catalogues and public radio streams. SoundCloud 30-second snippets are filtered.
 ### Data and uninstall
 
 - Windows data: `%APPDATA%\FLXSL Sound` (favourites, playlists, artwork,
-  downloads, log).
+  downloads, log, Discord setting `discord.json`).
 - Delete the extracted folder to uninstall. Data remains in `%APPDATA%` if you
   want to keep it.
 
@@ -349,8 +413,10 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch-yt-dlp.ps1
 npm run dist
 ```
 
-Output lands in `desktop-dist\win-unpacked\`. The published build is that folder
-zipped, not a self-extracting executable.
+Output lands in `desktop-dist\win-unpacked\` and in a portable executable,
+`desktop-dist\FLXSL-Sound-<version>-portable.exe`. The release publishes both:
+the portable file and a ZIP of `win-unpacked`, completed with Android, iOS and
+the documentation.
 
 ---
 

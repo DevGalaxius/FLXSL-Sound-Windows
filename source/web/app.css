@@ -402,6 +402,80 @@ body:not(.bg-on):not(.bg-video) .topbar {
   display: none;
 }
 
+/* ------------------------------------------------------ filtres de listes */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  margin: 0 0 12px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--s1);
+  transition: border-color 0.15s, background 0.15s;
+}
+.filter-bar:focus-within {
+  border-color: var(--line2);
+  background: var(--s2);
+}
+.filter-bar svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--dim2);
+  flex: 0 0 15px;
+}
+.filter-bar input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--tx);
+  font-family: var(--sans);
+  font-size: 13px;
+}
+.filter-bar input::placeholder {
+  color: var(--dim2);
+}
+.filter-bar input::-webkit-search-cancel-button {
+  display: none;
+}
+.filter-clear {
+  display: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--s3);
+  color: var(--tx);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.filter-bar.has-value .filter-clear {
+  display: grid;
+}
+.filter-count {
+  display: none;
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.filter-bar.has-value .filter-count {
+  display: inline;
+}
+.filter-empty {
+  margin-top: 14px;
+}
+.is-hidden {
+  display: none !important;
+}
+
 .view {
   flex: 1;
   overflow-y: auto;
@@ -529,6 +603,12 @@ body:not(.bg-on):not(.bg-video) .topbar {
 .mono {
   font-family: var(--mono);
   letter-spacing: 0.06em;
+}
+.search-more {
+  margin-top: 14px;
+  color: var(--dim2);
+  font-size: 11px;
+  text-transform: uppercase;
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -1477,6 +1557,73 @@ body.playing .play-btn .ic-play {
   margin-bottom: 10px;
   flex-wrap: wrap;
 }
+.rpc-input {
+  flex: 1 1 170px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--s2);
+  color: var(--tx);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  outline: none;
+}
+.rpc-input::placeholder {
+  color: var(--dim2);
+}
+.rpc-input:focus {
+  border-color: var(--line2);
+}
+.rpc-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0 0;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim2);
+}
+.rpc-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dim2);
+  flex: none;
+}
+.rpc-status.ok {
+  color: var(--tx);
+}
+.rpc-status.ok::before {
+  background: #3ddc84;
+}
+.rpc-status.warn {
+  color: #ffc861;
+}
+.rpc-status.warn::before {
+  background: #ffc861;
+}
+.rpc-status.err {
+  color: #ff7a6b;
+}
+.rpc-status.err::before {
+  background: #ff7a6b;
+}
+.rpc-hint {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--dim2);
+}
+.rpc-hint a {
+  color: var(--tx);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .file-name {
   font-size: 9.5px;
   color: var(--dim2);
@@ -2377,5 +2524,62 @@ body.typing .rail {
     white-space: nowrap;
     font-size: 7px;
     letter-spacing: 0.1em;
+  }
+}
+
+/* ------------------------------------------------------------------ vignettes */
+/* Les pochettes de listes sont de vraies <img> : le WebView peut alors
+   différer leur décodage hors écran au lieu de peindre un fond CSS. */
+
+.track-art,
+.card-art,
+.dl-art,
+.row-art {
+  overflow: hidden;
+}
+.track-art img,
+.card-art img,
+.dl-art img,
+.row-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ------------------------------------------------ Android : rendu allégé */
+
+@media (max-width: 720px) {
+  /* Les barres sont déjà opaques : le flou d'arrière-plan coûte cher au
+     compositeur et n'apporte presque rien. */
+  .topbar,
+  .player,
+  .rail,
+  .search-pill,
+  body.bg-on .card,
+  body.bg-video .card,
+  body.bg-on .hero,
+  body.bg-video .hero {
+    backdrop-filter: none !important;
+  }
+
+  /* Le défilement doux et le squelette animé repeignent en boucle pendant
+     qu'on tape ; on les coupe sur téléphone. */
+  .view {
+    scroll-behavior: auto;
+  }
+  .skel {
+    animation: none;
+  }
+
+  /* Les lignes hors écran ne sont ni mises en page ni peintes. */
+  .track,
+  .dl-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 54px;
+  }
+  .card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 228px;
   }
 }

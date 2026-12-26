@@ -1,5 +1,25 @@
 # Journal des versions — FLXSL Sound Windows
 
+## 1.5.5 — 26 décembre 2026
+
+**Publication Windows. Statut Discord (Rich Presence).**
+
+- Statut Discord sous Windows : pendant l'écoute, le profil affiche « Écoute
+  FLXSL Sound » avec le titre, l'artiste, la pochette et la barre de progression
+  (pause sans barre, reprise à la position courante, webradios en direct sans
+  fin, logo FLXSL Sound si le titre n'a pas de pochette).
+- Réglage Studio → Discord : activation, champ Application ID (17 à 20 chiffres,
+  validé), état lisible sous le champ (connecté, connexion, Discord introuvable,
+  ID refusé, désactivé). Réglage conservé dans `%APPDATA%\FLXSL Sound\discord.json`.
+- Connexion au client Discord par tube nommé local (`\\.\pipe\discord-ipc-0` à 9),
+  reconnexion automatique avec backoff (4 s à 30 s, 5 min sur ID refusé),
+  activité effacée à la fermeture. Aucun paquet réseau, aucune dépendance.
+- `FLXSL_PORTS` force une autre plage de ports du serveur local (défaut inchangé
+  47821 à 47824) ; `FLXSL_DISCORD_PIPE` et `FLXSL_DISCORD_CLIENT_ID` pour le
+  diagnostic.
+- Android et iOS restent en 1.5.4 ; le bloc Discord du Studio est masqué hors
+  Windows.
+
 ## 1.5.4 — 10 décembre 2026
 
 **Publication Windows et Android. Flow refondu, bibliothèque persistante.**

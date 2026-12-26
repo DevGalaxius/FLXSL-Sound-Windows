@@ -219,6 +219,16 @@
               <button class="ghost-btn" data-act="reset-ui">Réinitialiser</button>
             </div>
           </section>
+          <section class="cfg" id="rpcSection">
+            <div class="cfg-title">Discord</div>
+            <label class="switch-row"><span>Statut Discord (Rich Presence)</span><input type="checkbox" id="rpcToggle" /></label>
+            <div class="cfg-row">
+              <input class="rpc-input" id="rpcClientId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="ID d'application Discord" aria-label="ID d'application Discord" maxlength="24" />
+              <button class="ghost-btn" data-act="rpc-apply">Appliquer</button>
+            </div>
+            <div class="rpc-status mono" id="rpcStatus">En attente</div>
+            <p class="rpc-hint">Créez une application « FLXSL Sound » sur <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">discord.com/developers/applications</a>, copiez son Application ID et collez-le ici. Le titre, l'artiste et la progression de ce que vous écoutez apparaissent alors sur votre profil Discord.</p>
+          </section>
           <section class="cfg">
             <div class="cfg-title">Crédit & modification</div>
             <div class="legal-warn">

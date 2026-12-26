@@ -1,6 +1,6 @@
 {
     "name": "flxsl-sound",
-    "version": "1.5.4",
+    "version": "1.5.5",
     "private": true,
     "description": "FLXSL Sound - lecteur musical local et Android, sans compte ni publicite",
     "author": "FlxSl",
@@ -26,6 +26,7 @@
         "files": [
             "main.mjs",
             "server.mjs",
+            "presence.mjs",
             "web/**/*",
             "icon.ico",
             "package.json"

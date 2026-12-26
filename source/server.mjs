@@ -503,6 +503,8 @@ export function startServer(options = {}) {
   const port = Number(options.port ?? PORT);
   const webDir = options.webDir || WEB;
   const stateFile = options.stateFile || defaultStateFile();
+  // Service de présence Discord (presence.mjs) fourni par le processus principal.
+  const presence = options.presence || null;
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -562,6 +564,56 @@ export function startServer(options = {}) {
         }
         writeStateFile(stateFile, JSON.stringify(state));
         res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify({ ok: true }));
+        return;
+      }
+
+      if (url.pathname === "/api/presence" && (req.method === "GET" || req.method === "HEAD")) {
+        const st =
+          presence && typeof presence.status === "function"
+            ? presence.status()
+            : { ok: false, enabled: false, clientId: "", effective: "", connected: false, state: "unsupported", detail: "" };
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+        res.end(req.method === "HEAD" ? undefined : JSON.stringify(st));
+        return;
+      }
+
+      if (url.pathname === "/api/presence" && req.method === "POST") {
+        if (!presence) {
+          res.writeHead(503, { "content-type": "application/json" }).end(JSON.stringify({ error: "présence indisponible" }));
+          return;
+        }
+        const raw = await readRequestBody(req, 16 * 1024);
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "état de lecture invalide" }));
+          return;
+        }
+        presence.updatePlayback(parsed);
+        res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify({ ok: true }));
+        return;
+      }
+
+      if (url.pathname === "/api/presence/config" && req.method === "POST") {
+        if (!presence) {
+          res.writeHead(503, { "content-type": "application/json" }).end(JSON.stringify({ error: "présence indisponible" }));
+          return;
+        }
+        const raw = await readRequestBody(req, 4 * 1024);
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "réglage invalide" }));
+          return;
+        }
+        const out = presence.configure(parsed && typeof parsed === "object" ? parsed : {});
+        if (out && out.ok === false) {
+          res.writeHead(400, { "content-type": "application/json; charset=utf-8" }).end(JSON.stringify(out));
+          return;
+        }
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(out));
         return;
       }
 

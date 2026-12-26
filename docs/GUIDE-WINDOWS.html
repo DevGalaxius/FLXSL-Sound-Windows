@@ -295,7 +295,7 @@
       <div class="brand">FLXSL<small>SOUND · WINDOWS</small></div>
       <div class="meta">
         Guide d'installation<br />
-        <b>Version 1.5.4</b> · portable 64 bits<br />
+        <b>Version 1.5.5</b> · portable 64 bits<br />
         Décembre 2026
       </div>
     </header>
@@ -310,10 +310,11 @@
           la machine. <b>Aucune publicité, aucune limite d'écoute.</b>
         </p>
         <p class="lead">
-          La version 1.5.4 conserve votre bibliothèque dans
-          <code>state.json</code> : favoris et playlists survivent aux redémarrages.
-          Elle garde le Flow découverte, HearThis, Openverse élargi, Radio Paradise,
-          Radio Swiss et KEXP, en plus des webradios en direct.
+          La version 1.5.5 ajoute le statut Discord (Rich Presence) : titre, artiste,
+          pochette et progression sur votre profil Discord, à régler dans
+          <b>Studio → Discord</b>. Elle conserve la bibliothèque dans
+          <code>state.json</code> et le Flow découverte, HearThis, Openverse élargi,
+          Radio Paradise, Radio Swiss et KEXP, en plus des webradios en direct.
         </p>
       </div>
       <aside class="spec">
@@ -412,6 +413,14 @@
       </div>
     </section>
 
+      <div class="callout" style="margin-top:18px">
+        <div class="tag">Discord · 1.5.5</div>
+        <div>
+          <p><b>Statut Discord (Rich Presence).</b> Pendant l'écoute, votre profil Discord affiche « Écoute FLXSL Sound » avec le titre, l'artiste, la pochette et la progression. Dans le Studio, ouvrez <b>Discord</b>, collez l'Application ID d'une application « FLXSL Sound » créée sur <code>discord.com/developers/applications</code>, puis cliquez sur <b>Appliquer</b>.</p>
+          <p>Le réglage est conservé dans <code>%APPDATA%\FLXSL Sound\discord.json</code>. Discord doit tourner sur le même PC ; la reconnexion est automatique et le statut s'efface à la fermeture.</p>
+        </div>
+      </div>
+
     <section>
       <div class="sec-head">
         <h2>Lancement automatique.</h2>
@@ -482,6 +491,10 @@
         <h2>Questions courtes.</h2>
         <span>FAQ</span>
       </div>
+      <details>
+        <summary>Comment afficher ce que j'écoute sur Discord ?</summary>
+        <p>Créez une application Discord nommée « FLXSL Sound » sur <code>discord.com/developers/applications</code>, copiez son Application ID, puis dans FLXSL Sound ouvrez Studio → Discord, collez l'ID et cliquez sur Appliquer. Discord doit être lancé sur le même PC. Tant que vous jouez un titre, il apparaît sur votre profil avec la progression ; Android et iOS ne sont pas concernés.</p>
+      </details>
       <details open>
         <summary>L'application demande-t-elle un compte ?</summary>
         <p>Non. Aucun compte FLXSL, aucun abonnement. Les favoris, playlists, couvertures et téléchargements sont stockés localement.</p>
@@ -522,7 +535,7 @@ Get-FileHash ".\bin\yt-dlp.exe" -Algorithm SHA256</pre>
 
     <footer class="foot">
       <span class="mark">FLXSL</span>
-      <span>Made by <b>FlxSl</b> — Sound 1.5.4</span>
+      <span>Made by <b>FlxSl</b> — Sound 1.5.5</span>
       <span>Projet indépendant · décembre 2026</span>
       <span>Modification et redistribution soumises à autorisation</span>
     </footer>

@@ -5,6 +5,53 @@
   const isNative = !!native;
   const ART = (u, size = "t500x500") => (u ? u.replace("-large.", `-${size}.`) : null);
 
+  // Le pont Java historique est synchrone : il bloque le thread JavaScript
+  // pendant tout l'échange réseau, ce qui fige la saisie et le rendu. Les
+  // méthodes *Async rendent la main immédiatement et déposent leur résultat
+  // ici. Si elles manquent (ancienne APK), on retombe sur le pont synchrone.
+  const nativePending = new Map();
+  let nativeSeq = 0;
+
+  if (typeof window !== "undefined") {
+    window.__flxNativeResult = (id, txt) => {
+      const key = String(id);
+      const job = nativePending.get(key);
+      if (!job) return;
+      nativePending.delete(key);
+      clearTimeout(job.timer);
+      let data;
+      try {
+        data = JSON.parse(txt);
+      } catch (e) {
+        job.reject(e);
+        return;
+      }
+      if (data && data.__error) job.reject(new Error(data.__error));
+      else job.resolve(data);
+    };
+  }
+
+  function nativeCall(method, args, timeout = 20000) {
+    const fn = native && native[method];
+    if (typeof fn !== "function") return Promise.reject(new Error("pont " + method + " absent"));
+    return new Promise((resolve, reject) => {
+      const id = "n" + ++nativeSeq;
+      const timer = setTimeout(() => {
+        if (!nativePending.has(id)) return;
+        nativePending.delete(id);
+        reject(new Error("délai dépassé"));
+      }, timeout);
+      nativePending.set(id, { resolve, reject, timer });
+      try {
+        fn.apply(native, [...args, id]);
+      } catch (e) {
+        clearTimeout(timer);
+        nativePending.delete(id);
+        reject(e);
+      }
+    });
+  }
+
   // SoundCloud sert désormais les titres sous licence en HLS chiffré (DRM).
   // Aucun de ces flux n'est lisible sans licence : on les détecte pour ne pas
   // afficher un titre qui échouerait au moment de la lecture.
@@ -147,6 +194,7 @@
   // Desktop passe par /api/proxy ; Android par le pont Java.
   async function proxiedJson(url, timeout = 9000) {
     if (isNative) {
+      if (native.httpAsync) return await nativeCall("httpAsync", [url], timeout + 2000);
       if (!native.http) throw new Error("pont http absent");
       const txt = native.http(url);
       const j = JSON.parse(txt);
@@ -771,6 +819,7 @@
   }
 
   async function ovJson(url, timeout) {
+    if (isNative && native.openverseAsync) return await nativeCall("openverseAsync", [url], (timeout || 9000) + 2000);
     if (isNative && native.openverse) {
       const txt = native.openverse(url);
       const j = JSON.parse(txt);
@@ -1575,6 +1624,7 @@
   async function raw(path, params) {
     params = params || {};
     if (isNative) {
+      if (native.apiAsync) return await nativeCall("apiAsync", [path, JSON.stringify(params)], 20000);
       const txt = native.api(path, JSON.stringify(params));
       const j = JSON.parse(txt);
       if (j && j.__error) throw new Error(j.__error);
@@ -1599,9 +1649,15 @@
     if (isRbId(id)) return rbGetTrack(id, true);
     if (isCuratedId(id)) return curatedResolve(id);
     if (isNative) {
-      const j = JSON.parse(native.resolve(String(id)));
-      if (j && j.__error) throw new Error(j.__error);
-      if (j && (j.hls || j.progressive || j.encrypted)) return j;
+      if (native.resolveAsync) {
+        const j = await nativeCall("resolveAsync", [String(id)], 25000);
+        if (j && j.__error) throw new Error(j.__error);
+        if (j && (j.hls || j.progressive || j.encrypted)) return j;
+      } else {
+        const j = JSON.parse(native.resolve(String(id)));
+        if (j && j.__error) throw new Error(j.__error);
+        if (j && (j.hls || j.progressive || j.encrypted)) return j;
+      }
     }
     const qs = new URLSearchParams({ id: String(id) });
     if (fresh) qs.set("fresh", "1");
@@ -1711,6 +1767,11 @@
     throw primaryError || new Error("Aucun flux");
   }
 
+  // Résultat complet d'une recherche, gardé brièvement : supprimer puis
+  // retaper un caractère ne relance pas tout le catalogue.
+  const searchCache = new Map();
+  const SEARCH_TTL = 90000;
+
   const api = {
     isNative,
     normalizeTrack,
@@ -1718,8 +1779,15 @@
     normalizePlaylist,
     resolveStream,
     resolvePlayable,
-    async searchTracks(q, limit = 30, offset = 0) {
+    async searchTracks(q, limit = 30, offset = 0, opts = {}) {
       const first = offset === 0;
+      // Sur Android, le fil d'accueil enchaîne plusieurs recherches : on lui
+      // épargne les sources lentes pour afficher des résultats tout de suite.
+      const light = !!opts.light && isNative;
+      const cacheKey = `${textKey(q)}|${limit}|${offset}|${light ? "l" : "f"}`;
+      const cached = searchCache.get(cacheKey);
+      if (cached && Date.now() - cached.at < SEARCH_TTL) return cached.items;
+
       const ytLimit = first ? Math.min(30, limit) : 0;
       const auLimit = first ? Math.min(20, limit) : 0;
       const iaLimit = first ? Math.min(12, limit) : 0;
@@ -1730,40 +1798,97 @@
       const fmLimit = first ? Math.min(12, limit) : 0;
       const rbLimit = first ? 8 : 0;
       const liveLimit = first ? 6 : 0;
-      const [sc, yt, au, ia, ht, ov, wm, cc, fm, rb, live] = await Promise.all([
-        raw("/search/tracks", { q, limit, offset })
-          .then((j) => (j.collection || []).map(normalizeTrack).filter(playableFull))
-          .catch(() => []),
+
+      // Sources rapides : le premier lot s'affiche sans attendre les autres.
+      const core = [
+        withTimeout(
+          raw("/search/tracks", { q, limit, offset })
+            .then((j) => (j.collection || []).map(normalizeTrack).filter(playableFull))
+            .catch(() => []),
+          isNative ? 6500 : 30000,
+          []
+        ),
         ytLimit
-          ? withTimeout(ytSearch(q, ytLimit), isNative ? 7000 : 14000, [])
+          ? withTimeout(ytSearch(q, ytLimit), isNative ? 5500 : 14000, [])
           : Promise.resolve([]),
         auLimit
-          ? withTimeout(audiusSearch(q, auLimit), isNative ? 6500 : 9000, [])
+          ? withTimeout(audiusSearch(q, auLimit), isNative ? 5000 : 9000, [])
           : Promise.resolve([]),
         iaLimit
-          ? withTimeout(iaSearch(q, iaLimit), isNative ? 9000 : 12000, [])
+          ? withTimeout(iaSearch(q, iaLimit), isNative ? 5500 : 12000, [])
           : Promise.resolve([]),
-        htLimit
-          ? withTimeout(htSearch(q, htLimit), isNative ? 9000 : 12000, [])
-          : Promise.resolve([]),
-        ovLimit
-          ? withTimeout(ovSearch(q, ovLimit), isNative ? 8000 : 10000, [])
-          : Promise.resolve([]),
-        wmLimit
-          ? withTimeout(wmSearch(q, wmLimit), isNative ? 8000 : 10000, [])
-          : Promise.resolve([]),
-        ccLimit
-          ? withTimeout(ccSearch(q, ccLimit), isNative ? 9000 : 12000, [])
-          : Promise.resolve([]),
-        fmLimit
-          ? withTimeout(fmSearch(q, fmLimit), isNative ? 9000 : 12000, [])
-          : Promise.resolve([]),
-        rbLimit
-          ? withTimeout(rbSearch(q, rbLimit), isNative ? 8000 : 10000, [])
-          : Promise.resolve([]),
-        liveLimit ? Promise.resolve(curatedSearch(q, liveLimit)) : Promise.resolve([]),
-      ]);
-      return mergeTracks([sc, yt, au, ia, ht, ov, wm, cc, fm, rb, live], limit);
+      ];
+
+      // Sources longues : elles complètent la liste si elles répondent à temps.
+      const extra = light
+        ? []
+        : [
+            htLimit ? withTimeout(htSearch(q, htLimit), 6000, []) : Promise.resolve([]),
+            ovLimit ? withTimeout(ovSearch(q, ovLimit), 6000, []) : Promise.resolve([]),
+            wmLimit ? withTimeout(wmSearch(q, wmLimit), 6000, []) : Promise.resolve([]),
+            ccLimit ? withTimeout(ccSearch(q, ccLimit), 6000, []) : Promise.resolve([]),
+            fmLimit ? withTimeout(fmSearch(q, fmLimit), 6000, []) : Promise.resolve([]),
+            rbLimit ? withTimeout(rbSearch(q, rbLimit), 6000, []) : Promise.resolve([]),
+            liveLimit ? Promise.resolve(curatedSearch(q, liveLimit)) : Promise.resolve([]),
+          ];
+
+      // Affiche chaque source rapide dès qu'elle répond, sans attendre la
+      // plus lente : la première liste apparaît souvent sous la seconde.
+      const coreValues = [];
+      let partialTimer = 0;
+      let partialAt = 0;
+      let finished = false;
+      const emitPartial = () => {
+        if (finished || typeof opts.onPartial !== "function" || partialTimer) return;
+        partialTimer = setTimeout(() => {
+          partialTimer = 0;
+          if (finished) return;
+          const ready = coreValues.filter((v) => Array.isArray(v) && v.length);
+          if (!ready.length) return;
+          const merged = mergeTracks(ready, limit);
+          if (!merged.length) return;
+          partialAt = Date.now();
+          try {
+            opts.onPartial(merged);
+          } catch {}
+        }, 120);
+      };
+
+      const corePromise = Promise.all(
+        core.map((p, i) =>
+          p.then((v) => {
+            coreValues[i] = v || [];
+            emitPartial();
+            return coreValues[i];
+          })
+        )
+      );
+      const extraPromise = Promise.all(extra);
+
+      const coreItems = await corePromise;
+      if (extra.length && typeof opts.onPartial === "function" && !partialAt) {
+        const merged = mergeTracks(coreItems, limit);
+        if (merged.length) {
+          partialAt = Date.now();
+          try {
+            opts.onPartial(merged);
+          } catch {}
+        }
+      }
+      const extraItems = await extraPromise;
+      const items = mergeTracks([...coreItems, ...extraItems], limit);
+
+      // Plus aucun partiel après la liste finale : un timer encore en vol
+      // réintroduirait « Autres sources en cours… » après coup.
+      finished = true;
+      clearTimeout(partialTimer);
+      partialTimer = 0;
+
+      if (first) {
+        searchCache.set(cacheKey, { at: Date.now(), items });
+        while (searchCache.size > 40) searchCache.delete(searchCache.keys().next().value);
+      }
+      return items;
     },
     async searchUsers(q, limit = 30, offset = 0) {
       const j = await raw("/search/users", { q, limit, offset });
@@ -1816,7 +1941,7 @@
     async getPlaylist(id) {
       return normalizePlaylist(await raw("/playlists/" + id));
     },
-    async related(id) {
+    async related(id, opts = {}) {
       if (isRbId(id) || isCuratedId(id)) return [];
       let t = null;
       if (isYtId(id) || isAuId(id) || isIaId(id) || isHtId(id) || isOvId(id) || isWmId(id) || isCcId(id) || isFmId(id)) {
@@ -1830,7 +1955,7 @@
       const genre = genreList(t)[0] || "";
       const q = genre || String(t.artist || "").trim();
       if (!q) return [];
-      const items = await api.searchTracks(q, 20);
+      const items = await api.searchTracks(q, 20, 0, opts);
       return items
         .filter((x) => x && !x.live && String(x.id) !== String(id) && !sameSong(t, x))
         .slice(0, 12);
@@ -1946,24 +2071,17 @@
       if (kept.length) rails.push({ id, title, subtitle, items: kept });
     };
 
+    // Sur Android, le fil enchaîne plusieurs recherches : chaque appel est
+    // allégé (sources rapides uniquement) et tout part en parallèle au lieu
+    // d'attendre chaque étape. L'ordre des rails reste identique.
+    const fastFeed = isNative;
+    const maxQueries = fastFeed ? 3 : 4;
+
     // 1. Même artiste que les likes : le voisin le plus sûr.
-    const artistResults = await Promise.allSettled(artistIds.map((id) => api.getArtist(id)));
-    artistResults.forEach((r, i) => {
-      if (r.status !== "fulfilled") return;
-      pushRail("artist-" + i, "Plus de " + (r.value.title || "cet artiste"), likes.length ? "Artiste aimé" : "Artiste écouté", r.value.tracks || []);
-    });
-
     // 2. Titres voisins des likes : même genre, même texture.
-    const anchors = likes.slice(0, 2);
-    const relatedResults = await Promise.allSettled(anchors.map((t) => api.related(t.id)));
-    relatedResults.forEach((r, i) => {
-      if (r.status !== "fulfilled") return;
-      const a = anchors[i];
-      pushRail("related-" + i, "Dans le sillage de " + (a.title || "vos likes"), a.artist || "Titres voisins", r.value || []);
-    });
-
     // 3. Ambiance : les mots-clés de l'humeur croisés avec les styles aimés.
     // 4. Styles aimés, sans ambiance forcée. Puis recherches explicites.
+    const anchors = likes.slice(0, 2);
     const derived = [];
     if (mood) {
       const words = mood.keywords.slice(0, 2);
@@ -1976,9 +2094,29 @@
     if (!derived.length && likes.length) {
       for (const name of (seeds.artistNames || []).slice(0, 2)) derived.push(String(name));
     }
-    const derivedQueries = [...new Set(derived.map((q) => q.trim()).filter((q) => q.length > 1))].slice(0, 4);
+    const derivedQueries = [...new Set(derived.map((q) => q.trim()).filter((q) => q.length > 1))].slice(0, maxQueries);
+    const extraQueries = queries
+      .filter((q) => !derivedQueries.some((f) => textKey(f) === textKey(q)))
+      .slice(0, fastFeed ? 2 : 4);
 
-    const derivedResults = await Promise.allSettled(derivedQueries.map((q) => api.searchTracks(q, 24)));
+    const [artistResults, relatedResults, derivedResults, extraResults] = await Promise.all([
+      Promise.allSettled(artistIds.map((id) => api.getArtist(id))),
+      Promise.allSettled(anchors.map((t) => api.related(t.id, { light: fastFeed }))),
+      Promise.allSettled(derivedQueries.map((q) => api.searchTracks(q, 24, 0, { light: fastFeed }))),
+      Promise.allSettled(extraQueries.map((q) => api.searchTracks(q, 24, 0, { light: fastFeed }))),
+    ]);
+
+    artistResults.forEach((r, i) => {
+      if (r.status !== "fulfilled") return;
+      pushRail("artist-" + i, "Plus de " + (r.value.title || "cet artiste"), likes.length ? "Artiste aimé" : "Artiste écouté", r.value.tracks || []);
+    });
+
+    relatedResults.forEach((r, i) => {
+      if (r.status !== "fulfilled") return;
+      const a = anchors[i];
+      pushRail("related-" + i, "Dans le sillage de " + (a.title || "vos likes"), a.artist || "Titres voisins", r.value || []);
+    });
+
     const derivedValues = derivedResults.map((r) => (r.status === "fulfilled" ? r.value : []));
     const addDerived = (strict) => {
       derivedValues.forEach((items, i) => {
@@ -1997,8 +2135,6 @@
     // Aucun résultat ne porte les mots-clés : mieux vaut du proche que rien.
     if (mood && rails.length === beforeDerived) addDerived(false);
 
-    const extraQueries = queries.filter((q) => !derivedQueries.some((f) => textKey(f) === textKey(q)));
-    const extraResults = await Promise.allSettled(extraQueries.map((q) => api.searchTracks(q, 24)));
     extraResults.forEach((r, i) => {
       if (r.status !== "fulfilled") return;
       pushRail("search-" + i, "Selon vos recherches", extraQueries[i], r.value);

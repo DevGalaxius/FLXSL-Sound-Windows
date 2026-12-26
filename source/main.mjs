@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "./server.mjs";
+import { createPresence } from "./presence.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -10,7 +11,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // aléatoire ferait disparaître playlists, favoris et couvertures au redémarrage.
 // Les ports suivants ne servent qu'au dépannage si le port principal est occupé
 // par une autre application : mieux vaut démarrer que refuser la session.
-const APP_PORTS = [47821, 47822, 47823, 47824];
+// FLXSL_PORTS (liste séparée par des virgules) force une autre plage, pour un
+// diagnostic ou deux instances côte à côte.
+function configuredPorts() {
+  const raw = String(process.env.FLXSL_PORTS || "")
+    .split(/[,\s]+/)
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 1024 && n <= 65535);
+  return raw.length ? raw : [47821, 47822, 47823, 47824];
+}
+
+const APP_PORTS = configuredPorts();
 
 app.setName("FLXSL Sound");
 app.setAppUserModelId("com.flxsl.sound");
@@ -18,6 +29,7 @@ app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
 let win = null;
 let srv = null;
+let presence = null;
 
 function logFile() {
   return path.join(app.getPath("userData"), "flxsl-sound.log");
@@ -94,7 +106,7 @@ async function probeFlxsl(port) {
   }
 }
 
-async function startLocalServer(webDir, stateFile) {
+async function startLocalServer(webDir, stateFile, presenceService) {
   let lastError = null;
   for (const port of APP_PORTS) {
     if (await probeFlxsl(port)) {
@@ -102,7 +114,7 @@ async function startLocalServer(webDir, stateFile) {
       return { server: null, port, url: `http://127.0.0.1:${port}/` };
     }
     try {
-      const started = await startServer({ port, webDir, stateFile });
+      const started = await startServer({ port, webDir, stateFile, presence: presenceService });
       log(`serveur démarré sur ${started.port}`);
       return started;
     } catch (e) {
@@ -149,8 +161,12 @@ if (!gotLock) {
     Menu.setApplicationMenu(null);
     const webDir = path.join(app.getAppPath(), "web");
     const stateFile = path.join(app.getPath("userData"), "state.json");
+    presence = createPresence({
+      configFile: path.join(app.getPath("userData"), "discord.json"),
+      log,
+    });
     try {
-      srv = await startLocalServer(webDir, stateFile);
+      srv = await startLocalServer(webDir, stateFile, presence);
     } catch (e) {
       log(`démarrage impossible : ${e?.message || e}`);
       showStartupError(e);
@@ -217,6 +233,9 @@ if (!gotLock) {
 
   app.on("window-all-closed", () => app.quit());
   app.on("before-quit", () => {
+    try {
+      presence?.dispose();
+    } catch {}
     if (srv?.server) srv.server.close();
   });
 }
