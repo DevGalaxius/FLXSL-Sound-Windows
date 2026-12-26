@@ -3,8 +3,8 @@
 // Le renderer envoie l'état de lecture au serveur local (POST /api/presence).
 // Ce module ouvre le tube nommé du client Discord, fait la poignée de main
 // avec l'ID d'application FLXSL Sound, puis pousse un SET_ACTIVITY de type
-// « Écoute » : titre, artiste, pochette et barre de progression. Reconnexion
-// automatique, zéro dépendance, aucun paquet réseau.
+// « Écoute » : titre, artiste, pochette, bouton Télécharger et barre de
+// progression. Reconnexion automatique, zéro dépendance, aucun paquet réseau.
 
 import fs from "node:fs";
 import net from "node:net";
@@ -20,6 +20,10 @@ export const DEFAULT_DISCORD_CLIENT_ID = "";
 // Icône de repli quand un titre n'a pas de pochette (aussi affichée en petit
 // badge sur la pochette, comme le logo de l'application).
 export const APP_ICON_URL = "https://flxsl-sound.pages.dev/assets/img/logo-mark.png";
+
+// Bouton affiché sous l'activité Discord : mène au site de présentation.
+export const SITE_URL = "https://flxsl-sound.pages.dev";
+const DOWNLOAD_BUTTON_LABEL = "Télécharger";
 
 const OP_HANDSHAKE = 0;
 const OP_FRAME = 1;
@@ -123,6 +127,8 @@ function buildActivity(p) {
       activity.timestamps = { start: Math.floor((now - Math.max(0, p.positionMs)) / 1000) };
     }
   }
+  // Bouton sous l'activité (visible par les autres utilisateurs Discord).
+  activity.buttons = [{ label: DOWNLOAD_BUTTON_LABEL, url: SITE_URL }];
   return activity;
 }
 

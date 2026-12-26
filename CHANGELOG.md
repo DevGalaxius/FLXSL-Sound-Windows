@@ -2,6 +2,20 @@
 
 **Windows · Android · iOS**
 
+## 1.5.6 — 26 décembre 2026
+
+**Publication Windows. Bouton « Télécharger » sur le statut Discord.**
+
+- Statut Discord : sous l'activité d'écoute, un bouton **« Télécharger »** ouvre
+  `https://flxsl-sound.pages.dev`. Il est visible par les autres utilisateurs
+  Discord (pas sur son propre profil), présent en lecture, en pause, en direct et
+  pour un titre sans pochette ; il disparaît avec le statut à la fermeture du
+  lecteur.
+- Android et iOS restent en 1.5.4 ; le bloc Discord du Studio reste masqué hors
+  Windows.
+- Windows : exécutable portable 1.5.6 et archive ZIP complète (application,
+  Android 1.5.4, iOS 1.5.4, documentation).
+
 ## 1.5.5 — 26 décembre 2026
 
 **Publication Windows. Statut Discord (Rich Presence).** Android et iOS restent

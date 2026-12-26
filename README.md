@@ -1,7 +1,7 @@
 # FLXSL Sound — Windows · Android · iOS
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Windows-1.5.5-ff2b2b?style=for-the-badge" alt="Windows 1.5.5">
+  <img src="https://img.shields.io/badge/Windows-1.5.6-ff2b2b?style=for-the-badge" alt="Windows 1.5.6">
   <img src="https://img.shields.io/badge/Android-1.5.4-3ddc84?style=for-the-badge" alt="Android 1.5.4">
   <img src="https://img.shields.io/badge/iOS-1.5.4-000000?style=for-the-badge" alt="iOS 1.5.4">
 </p>
@@ -35,27 +35,27 @@ artiste, un titre ou un style, et la musique démarre.
 
 | Plateforme | Version | Format | Système | Détails |
 | --- | --- | --- | --- | --- |
-| **Windows** | 1.5.5 | `.exe` portable ou dossier `.zip` | Windows 10 / 11 · 64 bits | [`windows/docs/INSTALLATION-WINDOWS.md`](windows/docs/INSTALLATION-WINDOWS.md) · [guide illustré](windows/docs/GUIDE-WINDOWS.html) |
+| **Windows** | 1.5.6 | `.exe` portable ou dossier `.zip` | Windows 10 / 11 · 64 bits | [`windows/docs/INSTALLATION-WINDOWS.md`](windows/docs/INSTALLATION-WINDOWS.md) · [guide illustré](windows/docs/GUIDE-WINDOWS.html) |
 | **Android** | 1.5.4 · code 11 | `.apk` signé FLXSL | Android 8.0+ (API 26) | [`android/README.md`](android/README.md) · [`android/docs/INSTALLATION-ANDROID.md`](android/docs/INSTALLATION-ANDROID.md) |
 | **iOS** | 1.5.4 · build 11 | `.ipa` non signé | iOS 16+ · arm64 | [`ios/INSTALLATION-IOS.md`](ios/INSTALLATION-IOS.md) · [`ios/README.md`](ios/README.md) |
 
 ### Télécharger
 
-La version officielle est **1.5.5 pour Windows** (26 décembre 2026),
+La version officielle est **1.5.6 pour Windows** (26 décembre 2026),
 **1.5.4 pour Android** (10 décembre 2026) et **1.5.4 pour iOS**
 (25 décembre 2026).
 
 | Plateforme | Fichier | Taille | Lien |
 | --- | --- | ---: | --- |
-| Windows | `FLXSL-Sound-1.5.5-portable.exe` | 93,3 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-portable.exe) |
-| Windows | `FLXSL-Sound-1.5.5-Windows.zip` — **recommandé** | 136,7 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-Windows.zip) |
-| Android | `FLXSL-Sound-1.5.4.apk` | 0,50 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4.apk) |
-| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0,69 Mio | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4-ios.ipa) |
+| Windows | `FLXSL-Sound-1.5.6-portable.exe` | 93,3 Mio | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.6-portable.exe) |
+| Windows | `FLXSL-Sound-1.5.6-Windows.zip` — **recommandé** | 136,8 Mio | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.6-Windows.zip) |
+| Android | `FLXSL-Sound-1.5.4.apk` | 0,50 Mio | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.4.apk) |
+| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0,69 Mio | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.4-ios.ipa) |
 | Tous | `SHA256SUMS.txt` | 1 Kio | [`SHA256SUMS.txt`](SHA256SUMS.txt) |
 
-**Windows** — décompressez `FLXSL-Sound-1.5.5-Windows.zip` dans un emplacement
+**Windows** — décompressez `FLXSL-Sound-1.5.6-Windows.zip` dans un emplacement
 stable et lancez `FLXSL Sound.exe`, ou lancez directement
-`FLXSL-Sound-1.5.5-portable.exe`. SmartScreen : **Informations
+`FLXSL-Sound-1.5.6-portable.exe`. SmartScreen : **Informations
 complémentaires** puis **Exécuter quand même**. Ne séparez pas l'exécutable de
 son dossier. Détail : [`windows/docs/INSTALLATION-WINDOWS.md`](windows/docs/INSTALLATION-WINDOWS.md).
 
@@ -72,6 +72,9 @@ l'application se renouvelle tous les 7 jours. Détail :
 
 ### Nouveautés
 
+- **1.5.6 — Windows** : bouton **Télécharger** sur le statut Discord. Sous
+  l'activité d'écoute, il ouvre `https://flxsl-sound.pages.dev` ; visible par
+  les autres utilisateurs Discord, pas sur son propre profil.
 - **1.5.5 — Windows** : statut Discord (Rich Presence). Pendant l'écoute, le
   profil Discord affiche **Écoute FLXSL Sound** avec le titre, l'artiste, la
   pochette et la barre de progression. Réglage : **Studio → Discord**, coller
@@ -187,14 +190,14 @@ Les empreintes attendues sont dans [`SHA256SUMS.txt`](SHA256SUMS.txt) et dans
 les releases.
 
 ```powershell
-Get-FileHash .\FLXSL-Sound-1.5.5-portable.exe -Algorithm SHA256
+Get-FileHash .\FLXSL-Sound-1.5.6-portable.exe -Algorithm SHA256
 Get-FileHash .\FLXSL-Sound-1.5.4.apk -Algorithm SHA256
 Get-FileHash .\FLXSL-Sound-1.5.4-ios.ipa -Algorithm SHA256
 ```
 
 ```text
-20A8874321E031053C9D7D46FDDA1FA929F4CEA1C0AF0626FF84B581F6252EAF  FLXSL-Sound-1.5.5-portable.exe
-28381C64A477CC19284B8D9158C47496929C7C9DC30A136B1594E99F143B8650  FLXSL-Sound-1.5.5-Windows.zip
+360BD4C9F89C5F8B2AE412C4FD19760BFBFE1F787E9B98806C01F5F1873DC938  FLXSL-Sound-1.5.6-portable.exe
+94401FE0F8064369F09A9574D9047A54AA47E09139DE02115007AEBFFD36C467  FLXSL-Sound-1.5.6-Windows.zip
 CAD819F595B0E76AD8CC25512576DEF6871BF629D95BA7A8857E91E674668367  FLXSL-Sound-1.5.4.apk
 DD895AD8AE987F4D36C9943AF84959BB266890029DC8E33350328D20089E1315  FLXSL-Sound-1.5.4-ios.ipa
 ```
@@ -221,25 +224,25 @@ starts.
 
 | Platform | Version | Format | System | Details |
 | --- | --- | --- | --- | --- |
-| **Windows** | 1.5.5 | portable `.exe` or `.zip` folder | Windows 10 / 11 · 64-bit | [`windows/docs/INSTALLATION-WINDOWS.md`](windows/docs/INSTALLATION-WINDOWS.md) · [illustrated guide](windows/docs/GUIDE-WINDOWS.html) |
+| **Windows** | 1.5.6 | portable `.exe` or `.zip` folder | Windows 10 / 11 · 64-bit | [`windows/docs/INSTALLATION-WINDOWS.md`](windows/docs/INSTALLATION-WINDOWS.md) · [illustrated guide](windows/docs/GUIDE-WINDOWS.html) |
 | **Android** | 1.5.4 · code 11 | `.apk` signed by FLXSL | Android 8.0+ (API 26) | [`android/README.md`](android/README.md) · [`android/docs/INSTALLATION-ANDROID.md`](android/docs/INSTALLATION-ANDROID.md) |
 | **iOS** | 1.5.4 · build 11 | unsigned `.ipa` | iOS 16+ · arm64 | [`ios/INSTALLATION-IOS.md`](ios/INSTALLATION-IOS.md) · [`ios/README.md`](ios/README.md) |
 
 ### Download
 
-The official version is **1.5.5 for Windows** (26 December 2026), **1.5.4 for
+The official version is **1.5.6 for Windows** (26 December 2026), **1.5.4 for
 Android** (10 December 2026) and **1.5.4 for iOS** (25 December 2026).
 
 | Platform | File | Size | Link |
 | --- | --- | ---: | --- |
-| Windows | `FLXSL-Sound-1.5.5-portable.exe` | 93.3 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-portable.exe) |
-| Windows | `FLXSL-Sound-1.5.5-Windows.zip` — **recommended** | 136.7 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.5-Windows.zip) |
-| Android | `FLXSL-Sound-1.5.4.apk` | 0.50 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4.apk) |
-| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0.69 MiB | [release v1.5.5](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.5/FLXSL-Sound-1.5.4-ios.ipa) |
+| Windows | `FLXSL-Sound-1.5.6-portable.exe` | 93.3 MiB | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.6-portable.exe) |
+| Windows | `FLXSL-Sound-1.5.6-Windows.zip` — **recommended** | 136.8 MiB | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.6-Windows.zip) |
+| Android | `FLXSL-Sound-1.5.4.apk` | 0.50 MiB | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.4.apk) |
+| iOS | `FLXSL-Sound-1.5.4-ios.ipa` | 0.69 MiB | [release v1.5.6](https://github.com/DevGalaxius/FLXSL-Sound-Windows/releases/download/v1.5.6/FLXSL-Sound-1.5.4-ios.ipa) |
 | All | `SHA256SUMS.txt` | 1 KiB | [`SHA256SUMS.txt`](SHA256SUMS.txt) |
 
-**Windows** — extract `FLXSL-Sound-1.5.5-Windows.zip` to a stable location and
-run `FLXSL Sound.exe`, or run `FLXSL-Sound-1.5.5-portable.exe` directly.
+**Windows** — extract `FLXSL-Sound-1.5.6-Windows.zip` to a stable location and
+run `FLXSL Sound.exe`, or run `FLXSL-Sound-1.5.6-portable.exe` directly.
 SmartScreen: **More info**, then **Run anyway**. Do not separate the executable
 from its folder. Details:
 [`windows/docs/INSTALLATION-WINDOWS.md`](windows/docs/INSTALLATION-WINDOWS.md).
@@ -257,6 +260,9 @@ lasts 7 days and is renewed with the same tool. Details:
 
 ### What's new
 
+- **1.5.6 — Windows**: **Download** button on the Discord status. Beneath the
+  listening activity it opens `https://flxsl-sound.pages.dev`; visible to other
+  Discord users, not on your own profile.
 - **1.5.5 — Windows**: Discord Rich Presence. While a track plays, your Discord
   profile shows **Listening to FLXSL Sound** with the title, artist, artwork and
   progress bar. Setting: **Studio → Discord**, paste the Application ID of a
@@ -344,14 +350,14 @@ Expected checksums are in [`SHA256SUMS.txt`](SHA256SUMS.txt) and in the
 releases.
 
 ```powershell
-Get-FileHash .\FLXSL-Sound-1.5.5-portable.exe -Algorithm SHA256
+Get-FileHash .\FLXSL-Sound-1.5.6-portable.exe -Algorithm SHA256
 Get-FileHash .\FLXSL-Sound-1.5.4.apk -Algorithm SHA256
 Get-FileHash .\FLXSL-Sound-1.5.4-ios.ipa -Algorithm SHA256
 ```
 
 ```text
-20A8874321E031053C9D7D46FDDA1FA929F4CEA1C0AF0626FF84B581F6252EAF  FLXSL-Sound-1.5.5-portable.exe
-28381C64A477CC19284B8D9158C47496929C7C9DC30A136B1594E99F143B8650  FLXSL-Sound-1.5.5-Windows.zip
+360BD4C9F89C5F8B2AE412C4FD19760BFBFE1F787E9B98806C01F5F1873DC938  FLXSL-Sound-1.5.6-portable.exe
+94401FE0F8064369F09A9574D9047A54AA47E09139DE02115007AEBFFD36C467  FLXSL-Sound-1.5.6-Windows.zip
 CAD819F595B0E76AD8CC25512576DEF6871BF629D95BA7A8857E91E674668367  FLXSL-Sound-1.5.4.apk
 DD895AD8AE987F4D36C9943AF84959BB266890029DC8E33350328D20089E1315  FLXSL-Sound-1.5.4-ios.ipa
 ```

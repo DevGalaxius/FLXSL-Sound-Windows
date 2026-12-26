@@ -1,6 +1,6 @@
 # FLXSL Sound — Guide d'installation Windows
 
-**Version 1.5.5 · `FLXSL Sound.exe` · Windows 10/11 64 bits · portable**
+**Version 1.5.6 · `FLXSL Sound.exe` · Windows 10/11 64 bits · portable**
 
 > L'exécutable s'appelle `FLXSL Sound.exe` et se trouve à la racine du dossier livré.
 > Garde tout le dossier ensemble : l'exe a besoin des fichiers voisins pour démarrer.
@@ -90,6 +90,15 @@ Pour faire corriger un faux positif :
 Aucun Node.js, aucun Chrome, aucun `.cmd` n'est requis.
 
 ---
+
+## Nouveautés de la 1.5.6
+
+- **Bouton Télécharger sur Discord** : sous le statut d'écoute, un bouton
+  « Télécharger » ouvre `https://flxsl-sound.pages.dev`. Il est visible par les
+  autres utilisateurs Discord (pas sur votre propre profil), reste présent en
+  lecture, en pause, en direct et sans pochette, et disparaît avec le statut à
+  la fermeture du lecteur.
+- Android et iOS restent en 1.5.4.
 
 ## Nouveautés de la 1.5.5
 
@@ -205,8 +214,8 @@ Créez une application Discord nommée « FLXSL Sound » sur
 `discord.com/developers/applications`, copiez son Application ID, puis dans
 FLXSL Sound ouvrez Studio → Discord, collez l'ID et cliquez sur Appliquer.
 Discord doit être lancé sur le même PC. Tant que vous jouez un titre, il
-apparaît sur votre profil avec la progression ; Android et iOS ne sont pas
-concernés.
+apparaît sur votre profil avec la progression et un bouton « Télécharger » vers
+https://flxsl-sound.pages.dev ; Android et iOS ne sont pas concernés.
 
 **L'application demande-t-elle un compte ?**
 Non. Aucun compte FLXSL, aucun abonnement. Les favoris, playlists, couvertures et
