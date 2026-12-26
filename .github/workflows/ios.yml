@@ -1,0 +1,36 @@
+name: iOS IPA (non signé)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Synchroniser l'interface web
+        run: |
+          chmod +x ios/scripts/sync-web.sh
+          ./ios/scripts/sync-web.sh "$PWD/ios/web"
+
+      - name: Compiler l'IPA non signé
+        run: |
+          chmod +x ios/scripts/build-ipa.sh
+          ./ios/scripts/build-ipa.sh
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLXSLSound-1.5.4-unsigned-ipa
+          path: ios/build/FLXSLSound-1.5.4-unsigned.ipa
+          if-no-files-found: error

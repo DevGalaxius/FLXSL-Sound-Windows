@@ -14,7 +14,8 @@ domaine public et ne sont pas distribués sous une licence open source.
 
 ## Interdit sans autorisation écrite de FlxSl
 
-- Redistribuer le logiciel, un exécutable modifié ou le code source.
+- Redistribuer le logiciel, un exécutable, un APK ou un IPA modifié, ou le code
+  source.
 - Vendre le logiciel, l'accès au logiciel ou un service présenté comme officiel.
 - Supprimer, masquer ou remplacer le crédit « FLXSL Sound — créé par FlxSl ».
 - Présenter une version modifiée comme une version officielle FLXSL.

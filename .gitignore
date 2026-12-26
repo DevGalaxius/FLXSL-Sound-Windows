@@ -3,8 +3,13 @@ desktop-dist/
 dist/
 build/
 bin/yt-dlp.exe
+windows/source/bin/yt-dlp.exe
 *.log
 *.tmp
+*.keystore
 .DS_Store
 Thumbs.db
 desktop.ini
+xcuserdata/
+*.xcuserstate
+ios/FLXSLSound.xcodeproj/

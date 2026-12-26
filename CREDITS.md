@@ -1,6 +1,6 @@
 # FLXSL Sound — crédits et droits
 
-**Version 1.5.5 · Windows · décembre 2026**
+**Windows 1.5.5 · Android 1.5.4 · iOS 1.5.4 · décembre 2026**
 
 FLXSL Sound est une **œuvre personnelle créée par FlxSl**. Le nom FLXSL,
 l'identité visuelle, l'interface, les textes et le code d'origine appartiennent à
@@ -54,8 +54,12 @@ jamais dans le Flow et ne sont jamais téléchargeables.
 
 ## Composants tiers
 
-- **Electron** et **Chromium** : licences open source de leurs auteurs.
-- **yt-dlp** : projet open source distribué séparément dans l'archive Windows.
+- **Electron** et **Chromium** (Windows) : licences open source de leurs auteurs.
+- **Android SDK** et **AndroidX** (Android) : licences de leurs auteurs.
+- **Swift**, **WebKit** (WKWebView), **AVFoundation** (AVPlayer), **PhotosUI**
+  (PHPicker) et **Xcode** (iOS) : composants Apple, licences de leurs auteurs.
+- **yt-dlp** (Windows) : projet open source distribué séparément dans l'archive
+  Windows.
 - **HLS.js** : lecteur HLS open source.
 - **Polices** : Instrument Serif et IBM Plex, selon leurs licences respectives.
 - **Sources musicales** : YouTube, SoundCloud, Audius, Internet Archive,
@@ -63,7 +67,8 @@ jamais dans le Flow et ne sont jamais téléchargeables.
   SomaFM, Radio France, NTS, HearThis, Radio Paradise, Radio Swiss et KEXP.
 
 Les fichiers de licence des composants Electron/Chromium sont inclus dans
-l'archive de distribution lorsqu'ils sont fournis par electron-builder.
+l'archive Windows de distribution lorsqu'ils sont fournis par electron-builder.
+Android et iOS n'embarquent ni Electron ni yt-dlp.
 
 ## Garantie
 
